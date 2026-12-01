@@ -739,6 +739,100 @@ footer{position:relative;}
   .contact { padding: 80px 40px; gap: 48px; }
   footer { padding: 24px 40px; }
 }
+
+/* ══════════ Glass layer ══════════
+   Frosted, rounded surfaces over soft light. Same fonts, colours and layout as before;
+   this block only changes surfaces, corners and buttons. Remove it and the page is the old one. */
+:root{
+  --glass-fill:rgba(255,255,255,0.045);
+  --glass-fill-hi:rgba(255,255,255,0.075);
+  --glass-line:rgba(255,255,255,0.12);
+  --glass-blur:blur(24px) saturate(1.5);
+  --glass-r:20px;
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(255,255,255,0.02), 0 24px 48px -24px rgba(0,0,0,0.6);
+}
+
+/* floating nav */
+nav{
+  top:14px;left:50%;right:auto;transform:translateX(-50%);
+  width:min(1240px,calc(100% - 32px));
+  padding:10px 12px 10px 26px;border-radius:999px;
+  background:rgba(245,244,240,0.72);
+  backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);
+  border:1px solid rgba(255,255,255,0.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 0 rgba(14,14,12,0.04), 0 14px 34px -16px rgba(14,14,12,0.28);
+}
+.nav-logo::after{display:none}
+.nav-right{gap:30px}
+.nav-cta,.btn-primary,.form-submit,.calc-teaser-btn,.btn-calendar,.how-signup-link,.mobile-link.cta{border-radius:999px}
+.nav-cta{padding:11px 24px}
+.btn-primary{box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 30px -14px rgba(14,14,12,0.5)}
+
+/* soft light behind the dark sections, so the glass has something to catch */
+.engine{background:radial-gradient(52% 44% at 88% 6%,rgba(201,169,120,0.16),transparent 70%),radial-gradient(44% 40% at 4% 96%,rgba(255,255,255,0.06),transparent 70%),#0a0a08}
+.how{background:radial-gradient(46% 50% at 6% 20%,rgba(201,169,120,0.12),transparent 70%),radial-gradient(40% 46% at 96% 88%,rgba(255,255,255,0.05),transparent 70%),#0a0a08}
+.calc-teaser{background:radial-gradient(40% 80% at 50% 50%,rgba(201,169,120,0.10),transparent 72%),#0a0a08}
+.contact{background:radial-gradient(44% 50% at 92% 30%,rgba(201,169,120,0.14),transparent 70%),radial-gradient(40% 44% at 8% 90%,rgba(255,255,255,0.05),transparent 70%),#0a0a08}
+.faq{background:radial-gradient(44% 60% at 10% 30%,rgba(201,169,120,0.10),transparent 70%),#0a0a08}
+
+/* glass panels */
+.engine-panel,.step,.how-signup,.calc-teaser-panel,.calc-modal,.faq-item{
+  background:linear-gradient(180deg,var(--glass-fill-hi),var(--glass-fill));
+  border:1px solid var(--glass-line);
+  border-radius:var(--glass-r);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow);
+}
+/* the old corner brackets belong to square panels */
+.engine-panel::before,.engine-panel::after,.step::before,.step::after,.calc-teaser-panel::before,.calc-teaser-panel::after{display:none}
+.engine-panel{border-radius:16px}
+.ef-row,.eo-row,.er-chip,.sig-row{border-radius:9px;background:rgba(255,255,255,0.035);border-color:rgba(255,255,255,0.07)}
+.matrix-canvas{border-radius:10px}
+.step-icon{border-radius:50%;background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);box-shadow:inset 0 1px 0 rgba(255,255,255,0.14)}
+.how-signup{border-radius:999px;padding-left:34px;padding-right:14px}
+.how-signup-link{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16)}
+.calc-teaser-panel{border-radius:22px}
+.calc-overlay{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:rgba(6,6,5,0.6)}
+.calc-modal{border-radius:24px;background:linear-gradient(180deg,rgba(40,40,36,0.78),rgba(22,22,19,0.82))}
+.calc-field input,.calc-plan-btn{border-radius:12px}
+.calc-output{border-radius:16px}
+
+/* FAQ: each question is its own glass row */
+.faq-left{border-right:none}
+.faq-item,.faq-item:first-child{border:1px solid var(--glass-line);margin-bottom:12px}
+.faq-q{padding:20px 24px}
+.faq-a{padding-left:24px;padding-right:24px}
+.faq-icon{border-radius:50%}
+.faq-item.open{background:linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.055))}
+
+/* contact form: one glass card, soft fields */
+.contact-form{
+  padding:30px;border-radius:26px;
+  background:linear-gradient(180deg,var(--glass-fill-hi),var(--glass-fill));
+  border:1px solid var(--glass-line);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow);
+}
+.form-field input,.form-field select,.form-field textarea{border-radius:14px;background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.11)}
+.form-field input:focus,.form-field select:focus{border-color:rgba(255,255,255,0.32);box-shadow:0 0 0 4px rgba(255,255,255,0.06)}
+.form-submit{box-shadow:inset 0 1px 0 #fff, 0 14px 30px -14px rgba(255,255,255,0.35)}
+.btn-calendar{background:rgba(255,255,255,0.04)}
+
+/* mobile menu */
+.mobile-menu{top:76px;left:16px;right:16px;border-radius:24px;background:rgba(245,244,240,0.86);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid rgba(255,255,255,0.75);box-shadow:0 24px 50px -20px rgba(14,14,12,0.35);overflow:hidden}
+.nav-hamburger{border-radius:50%}
+
+@media (max-width:768px){
+  nav{top:10px;width:calc(100% - 20px);padding:8px 10px 8px 20px}
+  .how-signup{border-radius:var(--glass-r);padding:22px}
+  .contact-form{padding:20px;border-radius:22px}
+  .faq-q{padding:18px 18px}
+  .faq-a{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-transparency:reduce){
+  nav,.mobile-menu{background:rgba(245,244,240,0.97)}
+  .engine-panel,.step,.how-signup,.calc-teaser-panel,.faq-item,.contact-form{background:#141412;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -1056,124 +1150,112 @@ window.addEventListener('load',function(){
     requestAnimationFrame(frame);
   })();
 
-  // ── 3D Luxury Figure ──
-  // A slowly rotating wireframe torus — minimal, geometric, elegant
+  // ── Hero figure ──
+  // A slow glass ring: lines fade with depth, a warm light travels around it,
+  // and a few gold signals run along its edge.
   (function(){
     const canvas = document.getElementById('hero-3d');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0;
     function resize(){
-      canvas.width  = canvas.offsetWidth  * devicePixelRatio;
-      canvas.height = canvas.offsetHeight * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.offsetWidth; H = canvas.offsetHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
-    window.addEventListener('resize', ()=>{ ctx.setTransform(1,0,0,1,0,0); resize(); }, {passive:true});
+    window.addEventListener('resize', resize, {passive:true});
 
-    // Mouse subtle interaction
-    const mouse = {x:0.5, y:0.5};
-    window.addEventListener('mousemove', e=>{
-      mouse.x = e.clientX / window.innerWidth;
-      mouse.y = e.clientY / window.innerHeight;
-    }, {passive:true});
+    // the pointer steers it gently; the ring eases toward it instead of snapping
+    const target = {x:0.5, y:0.5}, eased = {x:0.5, y:0.5};
+    window.addEventListener('mousemove', e=>{ target.x = e.clientX / window.innerWidth; target.y = e.clientY / window.innerHeight; }, {passive:true});
 
-    let t = 0;
+    const R = 1.0, TUBE = 0.36;          // ring radius, tube radius
+    const RINGS = 44, SEG = 40;          // cross-sections around the ring, points per cross-section
+    const BANDS = 7;                     // long lines that run the whole way round
+    const TAU = Math.PI * 2;
+    const INK = '14,14,12', GOLD = '176,138,62';
 
-    // Build torus geometry
-    const R = 1.0;   // major radius
-    const r = 0.38;  // tube radius
-    const SEG_U = 48; // segments around tube
-    const SEG_V = 72; // segments around torus
-
-    function torusPoint(u, v) {
-      const x = (R + r * Math.cos(v)) * Math.cos(u);
-      const y = (R + r * Math.cos(v)) * Math.sin(u);
-      const z = r * Math.sin(v);
-      return [x, y, z];
+    let rx = 0, ry = 0, rz = 0, spin = 0, cx = 0, cy = 0, size = 0;
+    function place(u, v){
+      // point on the ring, rotated and projected; returns [x, y, depth 0 (far) … 1 (near)]
+      const k = R + TUBE * Math.cos(v);
+      let x = k * Math.cos(u + spin), y = k * Math.sin(u + spin), z = TUBE * Math.sin(v), t1;
+      t1 = y * Math.cos(rx) - z * Math.sin(rx); z = y * Math.sin(rx) + z * Math.cos(rx); y = t1;
+      t1 = x * Math.cos(ry) + z * Math.sin(ry); z = -x * Math.sin(ry) + z * Math.cos(ry); x = t1;
+      t1 = x * Math.cos(rz) - y * Math.sin(rz); y = x * Math.sin(rz) + y * Math.cos(rz); x = t1;
+      const f = 3.4 / (3.4 - z);         // nearer points are larger
+      return [cx + x * f * size, cy - y * f * size, (z + R + TUBE) / (2 * (R + TUBE))];
     }
+    function near(a, b){ const d = Math.abs(((a - b) % TAU + TAU) % TAU); return Math.min(d, TAU - d); }
 
-    // Rotation matrices
-    function rotX(p, a) {
-      const [x,y,z] = p;
-      return [x, y*Math.cos(a)-z*Math.sin(a), y*Math.sin(a)+z*Math.cos(a)];
-    }
-    function rotY(p, a) {
-      const [x,y,z] = p;
-      return [x*Math.cos(a)+z*Math.sin(a), y, -x*Math.sin(a)+z*Math.cos(a)];
-    }
-    function rotZ(p, a) {
-      const [x,y,z] = p;
-      return [x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a), z];
-    }
-
-    // Project 3D -> 2D
-    function project(p, W, H) {
-      const FOV = 3.2;
-      const z = p[2] + FOV;
-      const scale = FOV / z;
-      const cx = W * 0.5;
-      const cy = H * 0.5;
-      const size = Math.min(W, H) * 0.32;
-      return [cx + p[0]*scale*size, cy - p[1]*scale*size, z];
-    }
-
-    function frame() {
-      const W = canvas.offsetWidth;
-      const H = canvas.offsetHeight;
+    let t = 0, last = 0;
+    function draw(){
       ctx.clearRect(0, 0, W, H);
+      cx = W * 0.57; cy = H * 0.5; size = Math.min(W, H) * 0.28;
+      eased.x += (target.x - eased.x) * 0.04; eased.y += (target.y - eased.y) * 0.04;
+      rx = -1.02 - Math.sin(t * 0.35) * 0.09 + (eased.y - 0.5) * 0.35;   // seen at three-quarters from above, breathing slightly
+      ry = Math.sin(t * 0.22) * 0.20 + (eased.x - 0.5) * 0.5;
+      rz = -0.30 + Math.sin(t * 0.17) * 0.06;                           // a fixed slant, so it never lies flat
+      spin = t * 0.16;                                                 // turns about its own axis
 
-      t += 0.004;
-      const rx = 0.35 + (mouse.y - 0.5) * 0.3;
-      const ry = t   + (mouse.x - 0.5) * 0.4;
-      const rz = t * 0.3;
+      // soft warm light behind the ring
+      const glow = ctx.createRadialGradient(cx, cy, size * 0.15, cx, cy, size * 1.7);
+      glow.addColorStop(0, 'rgba(201,169,120,0.16)'); glow.addColorStop(0.55, 'rgba(201,169,120,0.06)'); glow.addColorStop(1, 'rgba(201,169,120,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
-      // Draw U-lines (longitude)
-      for (let ui = 0; ui < SEG_U; ui++) {
-        const u = (ui / SEG_U) * Math.PI * 2;
-        ctx.beginPath();
-        let first = true;
-        for (let vi = 0; vi <= SEG_V; vi++) {
-          const v = (vi / SEG_V) * Math.PI * 2;
-          let p = torusPoint(u, v);
-          p = rotX(p, rx);
-          p = rotY(p, ry);
-          p = rotZ(p, rz);
-          const [px, py, pz] = project(p, W, H);
-          const depth = (pz - 2.5) / 1.5;
-          if (first) { ctx.moveTo(px, py); first=false; }
-          else ctx.lineTo(px, py);
+      const light = t * 0.55;            // where the travelling light is, as an angle round the ring
+      ctx.lineCap = 'round';
+
+      // cross-sections: each small segment fades with its own depth
+      for (let i = 0; i < RINGS; i++){
+        const u = i / RINGS * TAU;
+        const lit = Math.exp(-Math.pow(near(u + spin, light) / 0.55, 2));   // 0…1, strongest under the light
+        let prev = place(u, 0);
+        for (let j = 1; j <= SEG; j++){
+          const cur = place(u, j / SEG * TAU), d = (prev[2] + cur[2]) / 2;
+          const alpha = 0.035 + d * d * 0.30 + lit * d * 0.22;
+          ctx.strokeStyle = 'rgba(' + (lit > 0.35 ? GOLD : INK) + ',' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.55 + d * 0.55 + lit * 0.35;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+          prev = cur;
         }
-        // Depth-based alpha — lines facing camera are more visible
-        const baseA = 0.06 + Math.max(0, Math.cos(u + ry)) * 0.08;
-        ctx.strokeStyle = `rgba(14,14,12,${baseA.toFixed(3)})`;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
       }
-
-      // Draw V-lines (latitude)
-      for (let vi = 0; vi < SEG_V; vi += 3) {
-        const v = (vi / SEG_V) * Math.PI * 2;
-        ctx.beginPath();
-        let first = true;
-        for (let ui = 0; ui <= SEG_U; ui++) {
-          const u = (ui / SEG_U) * Math.PI * 2;
-          let p = torusPoint(u, v);
-          p = rotX(p, rx);
-          p = rotY(p, ry);
-          p = rotZ(p, rz);
-          const [px, py, pz] = project(p, W, H);
-          if (first) { ctx.moveTo(px, py); first=false; }
-          else ctx.lineTo(px, py);
+      // long lines round the ring, quieter
+      for (let b = 0; b < BANDS; b++){
+        const v = b / BANDS * TAU + t * 0.12;
+        let prev = place(0, v);
+        for (let i = 1; i <= 120; i++){
+          const cur = place(i / 120 * TAU, v), d = (prev[2] + cur[2]) / 2;
+          ctx.strokeStyle = 'rgba(' + INK + ',' + (0.02 + d * d * 0.16).toFixed(3) + ')';
+          ctx.lineWidth = 0.5 + d * 0.3;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+          prev = cur;
         }
-        const baseA = 0.04 + Math.max(0, Math.cos(v)) * 0.06;
-        ctx.strokeStyle = `rgba(14,14,12,${baseA.toFixed(3)})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
       }
-
+      // signals: three gold points travelling the outer edge, each with a short fading tail
+      for (let s2 = 0; s2 < 3; s2++){
+        const head = t * (0.5 + s2 * 0.13) + s2 * 2.1;
+        for (let k = 14; k >= 0; k--){
+          const pnt = place(head - k * 0.022, 0), fade = 1 - k / 15;
+          ctx.fillStyle = 'rgba(' + GOLD + ',' + (fade * fade * (0.25 + pnt[2] * 0.7)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(pnt[0], pnt[1], (k === 0 ? 2.4 : 1.3) * (0.6 + pnt[2] * 0.6), 0, TAU); ctx.fill();
+        }
+      }
+    }
+    function frame(now){
+      // skip the work when the tab is hidden or the hero has scrolled away
+      if (!document.hidden && canvas.style.opacity !== '0'){
+        t += Math.min(48, now - (last || now)) / 1000 * 0.9;
+        draw();
+      }
+      last = now;
       requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    if (still){ t = 2.4; draw(); window.addEventListener('resize', draw, {passive:true}); }
+    else requestAnimationFrame(frame);
   })();
 
 });

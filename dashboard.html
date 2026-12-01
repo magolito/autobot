@@ -371,6 +371,87 @@ nav.pd-nav{position:static!important;width:auto!important;background:none!import
 .pd-manual .pd-two{grid-template-columns:minmax(0,1fr);max-width:520px;}
 .pd-manual #activity-col{display:none;}
 .statement-row{border-left:none!important;border-right:none!important;border-top:none!important;padding-left:0!important;padding-right:0!important;}
+
+/* ══════════ Glass layer ══════════
+   Same data, fonts and colours; frosted rounded cards over soft warm light.
+   Remove this block and the dashboard is the previous flat version. */
+:root{
+  --g-fill:rgba(255,255,255,0.56);
+  --g-fill-in:rgba(255,255,255,0.62);
+  --g-edge:rgba(255,255,255,0.95);
+  --g-blur:blur(26px) saturate(1.6);
+  --g-shadow:inset 0 1px 0 #fff, 0 1px 0 rgba(14,14,12,0.03), 0 30px 60px -34px rgba(14,14,12,0.30);
+}
+.pd{position:relative;isolation:isolate;}
+.pd::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(44% 38% at 94% 2%,rgba(201,169,120,0.34),transparent 70%),
+  radial-gradient(38% 36% at 0% 42%,rgba(201,169,120,0.18),transparent 70%),
+  radial-gradient(46% 40% at 84% 98%,rgba(140,140,137,0.20),transparent 70%);}
+
+/* floating top bar, same as the site nav */
+.pd-top{top:14px;width:min(1160px,calc(100% - 32px));margin:14px auto 0;padding:10px 12px 10px 26px;border-radius:999px;border:1px solid rgba(255,255,255,0.75);
+  background:rgba(245,244,240,0.72);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 14px 34px -16px rgba(14,14,12,0.28);}
+.pd-chip{background:rgba(255,255,255,0.55);border-color:var(--g-edge);box-shadow:0 1px 2px rgba(14,14,12,0.05);padding:8px 15px;}
+.pd-chip:hover{background:#fff;border-color:#fff;}
+.pd-keybar{width:min(1160px,calc(100% - 32px));margin:14px auto 0;border-radius:999px;padding:9px 10px 9px 24px;justify-content:space-between;border:1px solid var(--g-edge);
+  background:var(--g-fill);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);}
+.pd-keybar.is-urgent{background:rgba(180,68,47,0.92);border-color:rgba(255,255,255,0.35);}
+.pd-keybar button{border-radius:999px;padding:9px 18px;}
+
+/* cards */
+.pd-main{max-width:1160px;padding:28px 0 72px;width:calc(100% - 32px);}
+.pd-hero,.pd-sec{padding:38px 42px 40px;border-radius:30px;border:1px solid var(--g-edge);
+  background:var(--g-fill);backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);}
+.pd-sec{margin-top:22px;}
+.pd-who{margin-bottom:30px;}
+.pd-status{padding:6px 12px 6px 10px;border-radius:999px;background:rgba(255,255,255,0.6);border:1px solid var(--g-edge);}
+.pd-stats{border-top:none;gap:14px;margin-top:38px;}
+.pd-stats>div,.pd-stats>div+div{padding:20px 22px 18px;border:1px solid var(--g-edge);border-radius:22px;background:var(--g-fill-in);box-shadow:inset 0 1px 0 #fff,0 14px 26px -20px rgba(14,14,12,0.35);}
+.pd-chart{margin-top:38px;padding:22px 24px 18px;border-radius:24px;border:1px solid var(--g-edge);background:var(--g-fill-in);box-shadow:inset 0 1px 0 #fff,0 14px 26px -20px rgba(14,14,12,0.35);}
+.time-pills{padding:3px;border-radius:999px;background:rgba(14,14,12,0.05);}
+.time-pill.active{background:#fff;border-color:transparent;box-shadow:0 1px 3px rgba(14,14,12,0.14);}
+.pd-sec-head{border-bottom:1px solid var(--line);padding-bottom:16px;}
+.pd-h2{font-size:28px;}
+.pd-list,.pd-dl,.statements-list{border-top:none!important;}
+.pd-dl>div:last-child,.pd-list>.pd-row:last-child{border-bottom:none;}
+.download-btn{background:rgba(255,255,255,0.6);border-color:var(--g-edge);box-shadow:0 1px 2px rgba(14,14,12,0.05);}
+.download-btn:hover{background:#fff;}
+.pd-fine{margin-top:28px;text-align:center;}
+
+/* monthly-updated accounts: results and risk side by side */
+.pd-manual #tab-analytics{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:44px;align-items:start;}
+.pd-manual #tab-analytics>.pd-sec-head,.pd-manual #tab-analytics>.pd-note{grid-column:1/-1;}
+.pd-manual #tab-analytics .pd-two{margin-top:20px;max-width:none;padding:18px 20px 6px;border-radius:22px;border:1px solid var(--g-edge);background:var(--g-fill-in);}
+
+/* statements: the latest six, the rest behind one button */
+.statements-list:not(.is-open)>.statement-row:nth-child(n+7){display:none;}
+.statements-list:not(.is-open)>.statement-row:nth-child(6){border-bottom:none!important;}
+.pd-more{display:block;margin:6px auto 0;font:500 13px 'DM Sans',sans-serif;color:var(--ink);background:rgba(255,255,255,0.6);border:1px solid var(--g-edge);border-radius:999px;padding:9px 20px;cursor:pointer;box-shadow:0 1px 2px rgba(14,14,12,0.05);}
+.pd-more[hidden]{display:none;}
+.pd-stmt-total{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--g-fill-in);border:1px solid var(--g-edge);}
+
+/* sign-in card, popups and fields */
+#login-screen [style*="background:#121210"],#verify-screen [style*="background:#121210"],.wallet-modal-card,.apikey-card,.risk-modal-card{
+  border-radius:28px!important;border:1px solid var(--g-edge)!important;background:rgba(250,249,246,0.82)!important;
+  backdrop-filter:var(--g-blur);-webkit-backdrop-filter:var(--g-blur);box-shadow:inset 0 1px 0 #fff,0 40px 80px -30px rgba(14,14,12,0.4)!important;}
+#login-btn,#verify-btn,.wallet-modal-save,.risk-submit-btn,#apikey-submit-btn{border-radius:999px!important;}
+.ak-field input,.ak-field select,.wallet-modal-input,#login-screen input,#verify-screen input{border-radius:14px!important;}
+#sync-indicator{border-radius:999px!important;}
+
+@media(max-width:760px){
+  .pd-top{top:10px;margin-top:10px;width:calc(100% - 20px);padding:10px 12px 10px 18px;border-radius:24px;}
+  .pd-keybar{width:calc(100% - 20px);border-radius:22px;padding:14px 16px;justify-content:center;}
+  .pd-main{width:calc(100% - 20px);padding:18px 0 56px;}
+  .pd-hero,.pd-sec{padding:26px 20px 28px;border-radius:24px;}
+  .pd-sec{margin-top:16px;}
+  .pd-stats>div,.pd-stats>div+div{padding:16px 18px;border:1px solid var(--g-edge);}
+  .pd-chart{padding:16px 14px 14px;border-radius:20px;}
+  .pd-manual #tab-analytics{display:block;}
+}
+@media (prefers-reduced-transparency:reduce){
+  .pd-top,.pd-keybar,.pd-hero,.pd-sec{background:#faf9f6;backdrop-filter:none;-webkit-backdrop-filter:none;}
+}
 </style>
 </head>
 <body>
@@ -549,6 +630,7 @@ nav.pd-nav{position:static!important;width:auto!important;background:none!import
     <section id="tab-statements" class="pd-sec">
       <div class="pd-sec-head"><h2 class="pd-h2">Statements</h2></div>
       <div class="statements-list pd-list" id="statements-list"></div>
+      <button type="button" class="pd-more" id="stmt-more" hidden onclick="var l=document.getElementById('statements-list');var o=l.classList.toggle('is-open');this.textContent=o?'Show fewer':this.dataset.all;">Show all</button>
       <div class="pd-stmt-total"><span>Total result <b id="stmt-total-pnl">—</b></span><span>Invested <b id="stmt-initial-capital">—</b></span></div>
     </section>
 
@@ -1104,6 +1186,8 @@ function renderStatements(){
       '<button class="download-btn" onclick="downloadStatement(\''+s.key+'\')">Download</button>';
     l.appendChild(row);
   });
+  var _more=document.getElementById('stmt-more');
+  if(_more){_more.hidden=statementsData.length<=6;_more.dataset.all='Show all '+statementsData.length+' statements';if(!l.classList.contains('is-open'))_more.textContent=_more.dataset.all;}
   if(stmtTotal){stmtTotal.textContent=(tot>=0?'+':'-')+'$'+Math.abs(Math.round(tot)).toLocaleString();stmtTotal.style.color=tot>=0?'var(--green)':'var(--red)';}
 }
 function downloadStatement(key){
@@ -1503,7 +1587,7 @@ function renderManualAccount(m){
   document.getElementById('dashboard-screen').classList.add('pd-manual');
   var setT=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t;};
   setT('lbl-capital','Invested');
-  setT('sub-capital',added?('Includes '+(added>0?'+':'-')+'$'+Math.abs(Math.round(added)).toLocaleString()+' added'):'');
+  setT('sub-capital',added?((added>0?'Includes $':'After $')+Math.abs(Math.round(added)).toLocaleString()+(added>0?' added later':' withdrawn')):'');
   setT('lbl-winrate','Positive months');
   setT('s-winrate-sub',monthlyData.length?(upMonths+' of '+monthlyData.length+' months'):'No updates yet');
   setT('monthly-note','Change in balance each month, not counting money added or withdrawn.');
