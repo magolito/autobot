@@ -213,6 +213,9 @@ nav{background:rgba(242,241,237,.94)!important}
 .client-table td span{white-space:nowrap}
 @media(max-width:600px){.nav-user{display:none}.nav-inner{padding:0 16px!important}.nav-right{gap:8px!important}.nav-btn{white-space:nowrap}.page-header{align-items:flex-start!important}}
 .auth-btn div{border-color:rgba(242,241,237,.3)!important;border-top-color:#f2f1ed!important}
+.present .pv-hide,.present .client-email,.present .modal-email,.present #modal-newkey,.present .mf-row,.present .mf-del,.present #modal-pending-section{display:none!important;}
+.present #clients-table th:nth-child(6),.present #clients-table td:nth-child(6),.present #clients-table th:nth-child(7),.present #clients-table td:nth-child(7){display:none;}
+#archived-line{margin:14px 4px 0;font-size:0.78em;color:var(--muted2);}
 </style>
 </head>
 <body>
@@ -291,7 +294,20 @@ nav{background:rgba(242,241,237,.94)!important}
       <div>
                 <div class="page-title">Clients</div>
       </div>
-      <div style="display:flex;gap:16px;align-items:center;font-size:0.78em;color:var(--muted2)"><span id="last-refresh-label"></span><a href="https://dashboard.clerk.com" target="_blank" rel="noopener" class="nav-btn" style="text-decoration:none;color:var(--ink)">Add client in Clerk ↗</a></div>
+      <div style="display:flex;gap:16px;align-items:center;font-size:0.78em;color:var(--muted2)"><span id="last-refresh-label"></span><button type="button" class="nav-btn" id="present-btn" onclick="togglePresent()">Presentation view</button><button type="button" class="nav-btn pv-hide" onclick="toggleAddClient()">Add client</button></div>
+    </div>
+
+    <!-- Add a client tracked by monthly figures (no exchange connection, nothing is emailed to them) -->
+    <div id="add-client" class="pv-hide" style="display:none;margin:0 0 22px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:rgba(14,14,12,0.02)">
+      <div style="font-weight:600;margin-bottom:4px">Add a client</div>
+      <div style="font-size:0.8em;color:var(--muted2);margin-bottom:12px">Creates an account tracked by the figures you enter. The client is not emailed and has no password until you invite them.</div>
+      <div class="mf-row">
+        <label>First name<input type="text" id="ac-first" maxlength="60"></label>
+        <label>Last name<input type="text" id="ac-last" maxlength="60"></label>
+        <label>Email<input type="email" id="ac-email" maxlength="120" placeholder="client@example.com"></label>
+        <button type="button" class="mf-btn mf-primary" id="ac-btn" onclick="createClient()">Create</button>
+      </div>
+      <div id="ac-result" style="display:none;margin-top:8px;font-size:0.8em;padding:8px 12px;border-radius:7px"></div>
     </div>
 
     <!-- SUMMARY CARDS -->
@@ -330,7 +346,7 @@ nav{background:rgba(242,241,237,.94)!important}
         <div style="font-size:0.78em;color:var(--muted2)" id="client-count-label"></div>
       </div>
       <div style="overflow-x:auto">
-        <table class="client-table">
+        <table class="client-table" id="clients-table">
           <thead>
             <tr>
               <th>Client</th>
@@ -347,6 +363,7 @@ nav{background:rgba(242,241,237,.94)!important}
             <tr class="loading-row"><td colspan="8"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:14px;height:14px;border:2px solid rgba(31,111,74,.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div> Loading clients…</div></td></tr>
           </tbody>
         </table>
+        <div id="archived-line" class="pv-hide"></div>
       </div>
     </div>
 
@@ -386,6 +403,7 @@ nav{background:rgba(242,241,237,.94)!important}
         </div>
       </div>
 
+      <div class="pv-hide">
       <div class="modal-section-title">Wallet Address</div>
       <div class="modal-wallet" id="modal-wallet">—</div>
 
@@ -408,6 +426,7 @@ nav{background:rgba(242,241,237,.94)!important}
       </div>
 
 
+      </div>
       <!-- Monthly figures (accounts we can't read live, e.g. Bybit) -->
       <div id="modal-manual-section" style="display:none">
         <div class="modal-section-title">Monthly figures</div>
@@ -422,6 +441,10 @@ nav{background:rgba(242,241,237,.94)!important}
           <label>Money added (− for withdrawal)<input type="number" id="mf-deposit" step="0.01" placeholder="0"></label>
           <button type="button" class="mf-btn mf-primary" onclick="addSnapshot()">Add update</button>
         </div>
+        <label class="pv-hide" style="display:flex;gap:9px;align-items:flex-start;font-size:0.8em;color:var(--muted2);margin:2px 0 10px;cursor:pointer;line-height:1.5">
+          <input type="checkbox" id="mf-modeled" onchange="saveModeled(this.checked)" style="margin-top:3px">
+          <span>Fill the months between updates with AutoBot's modeled path. The client's dashboard marks those months as modeled; statements keep only the figures you entered.</span>
+        </label>
         <div id="mf-result" style="display:none;margin:4px 0 10px;font-size:0.8em;padding:8px 12px;border-radius:7px"></div>
         <div id="mf-list"></div>
       </div>
@@ -442,7 +465,9 @@ nav{background:rgba(242,241,237,.94)!important}
       </div>
 
       <div class="modal-actions">
-        <button class="modal-action-btn modal-action-primary" id="modal-hl-link" onclick="">View on Hyperliquid ↗</button>
+        <button class="modal-action-btn modal-action-primary" id="modal-dash-link" onclick="">Open dashboard ↗</button>
+        <button class="modal-action-btn modal-action-secondary pv-hide" id="modal-hl-link" onclick="">View on Hyperliquid ↗</button>
+        <button class="modal-action-btn modal-action-secondary pv-hide" id="modal-archive-btn" onclick="archiveClient(true)">Archive</button>
         <button class="modal-action-btn modal-action-secondary" onclick="closeModal()">Close</button>
       </div>
     </div>
@@ -466,10 +491,11 @@ function authFetch(url, opts) {
   });
 }
 // Per-client data key: Bybit clients have no on-chain address, so we key by user id.
-function dataKey(c){ return (c.exchange === 'bybit') ? ('bybit:' + c.id) : c.hl_address; }
+function dataKey(c){ return (c.exchange === 'bybit' || c.data_mode === 'manual') ? ('acct:' + c.id) : c.hl_address; }
 
 // ─── STATE ───────────────────────────────────────────────────────────────────
 var _clients = [];      // array of client config objects
+var _archived = [];     // hidden from the list, still in Clerk
 var _clientData = {};   // keyed by hl_address: { value, pnl, positions, status }
 var _pendingSignIn = null;
 var _pendingSecondStrategy = 'totp';
@@ -611,7 +637,10 @@ function loadClients() {
     .then(function(data) {
       if (data.error) throw new Error(data.error);
 
-      _clients = data.clients || [];
+      var all = data.clients || [];
+      _archived = all.filter(function(c){ return c.archived; });
+      _clients = all.filter(function(c){ return !c.archived; });
+      renderArchived();
       var configured = _clients.filter(function(c){ return c.configured; });
       var unconfigured = _clients.filter(function(c){ return !c.configured; });
 
@@ -669,11 +698,13 @@ function isManual(c){ return c.data_mode === 'manual' || c.exchange === 'bybit';
 function manualSummary(c){
   var snaps = (c.manual_snapshots || []).slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
   var base = parseFloat(c.initial_capital) || 0;
-  var added = snaps.reduce(function(t,x){ return t + (parseFloat(x.deposit) || 0); }, 0);
+  // Same rule as the results page and the client dashboard: result = value + withdrawals − money put in.
+  var added = snaps.reduce(function(t,x){ return t + Math.max(0, parseFloat(x.deposit) || 0); }, 0);
+  var withdrawn = snaps.reduce(function(t,x){ return t + Math.max(0, -(parseFloat(x.deposit) || 0)); }, 0);
   var invested = base + added;
   var last = snaps.length ? snaps[snaps.length-1] : null;
   var value = last ? parseFloat(last.balance) : base;
-  var pnl = Math.round((value - invested) * 100) / 100;
+  var pnl = Math.round((value + withdrawn - invested) * 100) / 100;
   return { snaps: snaps, base: base, added: added, invested: invested, value: value, pnl: pnl,
            ret: invested > 0 ? Math.round(pnl / invested * 10000) / 100 : 0, last: last };
 }
@@ -847,7 +878,7 @@ function openModal(index) {
   document.getElementById('modal-risk').textContent = risk + '%';
   document.getElementById('modal-risk').style.color = risk<=25?'var(--green)':risk<=50?'var(--cyan)':risk<=75?'var(--gold)':'var(--red)';
   document.getElementById('modal-risk-sub').textContent = getRiskLabel(risk);
-  document.getElementById('modal-wallet').textContent = isBybit ? ('Bybit UTA · ' + (c.email || c.id)) : c.hl_address;
+  document.getElementById('modal-wallet').textContent = isBybit ? ('Bybit UTA · ' + (c.email || c.id)) : (c.hl_address || 'Tracked by monthly figures');
 
   // API key expiry
   var expiryDisplay = document.getElementById('modal-expiry-display');
@@ -881,7 +912,10 @@ function openModal(index) {
     }).join('');
   }
 
+  document.getElementById('modal-dash-link').onclick = function(){ window.open('dashboard.html?client=' + encodeURIComponent(c.id), '_blank'); };
+  document.getElementById('mf-modeled').checked = !!c.modeled_path;
   var extBtn = document.getElementById('modal-hl-link');
+  extBtn.style.display = (isBybit || c.hl_address) ? '' : 'none';
   if (isBybit) {
     extBtn.textContent = 'View on Bybit ↗';
     extBtn.onclick = function(){ window.open('https://www.bybit.com/app/user/assets/home/trading', '_blank'); };
@@ -1048,6 +1082,52 @@ function handleRiskRequest(action) {
   });
 }
 
+
+// ---- Add / archive clients, modeled path, presentation view ----
+function acMsg(text, ok){ var el=document.getElementById('ac-result'); el.textContent=text; el.style.display='block';
+  el.style.background = ok ? 'rgba(31,111,74,0.08)' : 'rgba(180,68,47,0.08)'; el.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+function toggleAddClient(){ var el=document.getElementById('add-client'); el.style.display = el.style.display==='none' ? 'block' : 'none'; }
+function createClient(){
+  var btn=document.getElementById('ac-btn');
+  var payload={ first_name: document.getElementById('ac-first').value, last_name: document.getElementById('ac-last').value, email: document.getElementById('ac-email').value };
+  btn.disabled=true;
+  authFetch('/.netlify/functions/create-client', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); return j; }); })
+    .then(function(){ acMsg('Client created. Open them in the list to enter their figures.', true);
+      ['ac-first','ac-last','ac-email'].forEach(function(id){ document.getElementById(id).value=''; }); loadClients(); })
+    .catch(function(e){ acMsg(e.message || 'Could not create the client.', false); })
+    .then(function(){ btn.disabled=false; });
+}
+function setClientFlag(c, payload){
+  return authFetch('/.netlify/functions/update-client', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ userId: c.id }, payload)) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); return j; }); });
+}
+function saveModeled(on){
+  var c=currentModalClient(); if(!c) return;
+  setClientFlag(c, { action:'set_modeled', modeled: !!on })
+    .then(function(){ c.modeled_path=!!on; mfMsg(on ? 'Modeled path on. Their dashboard marks those months as modeled.' : 'Modeled path off.', true); })
+    .catch(function(e){ document.getElementById('mf-modeled').checked=!on; mfMsg(e.message, false); });
+}
+function archiveClient(on, id){
+  var c = id ? _archived.filter(function(x){ return x.id===id; })[0] : currentModalClient(); if(!c) return;
+  setClientFlag(c, { action:'set_archived', archived: !!on })
+    .then(function(){ if(!id) closeModal(); loadClients(); })
+    .catch(function(e){ alertInline(e.message); });
+}
+function alertInline(t){ var el=document.getElementById('archived-line'); if(el) el.textContent=t; }
+function renderArchived(){
+  var el=document.getElementById('archived-line'); if(!el) return;
+  if(!_archived.length){ el.innerHTML=''; return; }
+  el.innerHTML = _archived.length + ' archived: ' + _archived.map(function(c){
+    return esc(c.name) + ' <button type="button" class="mf-del" onclick="archiveClient(false,\'' + esc(c.id) + '\')">Restore</button>'; }).join(' · ');
+}
+// Presentation view: names, balances and returns only. No emails, wallets, keys or admin controls.
+function togglePresent(){
+  var on=document.body.classList.toggle('present');
+  document.getElementById('present-btn').textContent = on ? 'Exit presentation view' : 'Presentation view';
+  try{ sessionStorage.setItem('ab_present', on ? '1' : ''); }catch(e){}
+}
+try{ if(sessionStorage.getItem('ab_present')) document.addEventListener('DOMContentLoaded', togglePresent); }catch(e){}
 
 // ---- Monthly figures: save start, add/delete monthly updates ----
 function currentModalClient(){ return _clients[parseInt(document.getElementById('client-modal').dataset.clientIndex)]; }
