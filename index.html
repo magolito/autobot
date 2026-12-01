@@ -1150,124 +1150,112 @@ window.addEventListener('load',function(){
     requestAnimationFrame(frame);
   })();
 
-  // ── 3D Luxury Figure ──
-  // A slowly rotating wireframe torus — minimal, geometric, elegant
+  // ── Hero figure ──
+  // A slow glass ring: lines fade with depth, a warm light travels around it,
+  // and a few gold signals run along its edge.
   (function(){
     const canvas = document.getElementById('hero-3d');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0;
     function resize(){
-      canvas.width  = canvas.offsetWidth  * devicePixelRatio;
-      canvas.height = canvas.offsetHeight * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.offsetWidth; H = canvas.offsetHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
-    window.addEventListener('resize', ()=>{ ctx.setTransform(1,0,0,1,0,0); resize(); }, {passive:true});
+    window.addEventListener('resize', resize, {passive:true});
 
-    // Mouse subtle interaction
-    const mouse = {x:0.5, y:0.5};
-    window.addEventListener('mousemove', e=>{
-      mouse.x = e.clientX / window.innerWidth;
-      mouse.y = e.clientY / window.innerHeight;
-    }, {passive:true});
+    // the pointer steers it gently; the ring eases toward it instead of snapping
+    const target = {x:0.5, y:0.5}, eased = {x:0.5, y:0.5};
+    window.addEventListener('mousemove', e=>{ target.x = e.clientX / window.innerWidth; target.y = e.clientY / window.innerHeight; }, {passive:true});
 
-    let t = 0;
+    const R = 1.0, TUBE = 0.36;          // ring radius, tube radius
+    const RINGS = 44, SEG = 40;          // cross-sections around the ring, points per cross-section
+    const BANDS = 7;                     // long lines that run the whole way round
+    const TAU = Math.PI * 2;
+    const INK = '14,14,12', GOLD = '176,138,62';
 
-    // Build torus geometry
-    const R = 1.0;   // major radius
-    const r = 0.38;  // tube radius
-    const SEG_U = 48; // segments around tube
-    const SEG_V = 72; // segments around torus
-
-    function torusPoint(u, v) {
-      const x = (R + r * Math.cos(v)) * Math.cos(u);
-      const y = (R + r * Math.cos(v)) * Math.sin(u);
-      const z = r * Math.sin(v);
-      return [x, y, z];
+    let rx = 0, ry = 0, rz = 0, spin = 0, cx = 0, cy = 0, size = 0;
+    function place(u, v){
+      // point on the ring, rotated and projected; returns [x, y, depth 0 (far) … 1 (near)]
+      const k = R + TUBE * Math.cos(v);
+      let x = k * Math.cos(u + spin), y = k * Math.sin(u + spin), z = TUBE * Math.sin(v), t1;
+      t1 = y * Math.cos(rx) - z * Math.sin(rx); z = y * Math.sin(rx) + z * Math.cos(rx); y = t1;
+      t1 = x * Math.cos(ry) + z * Math.sin(ry); z = -x * Math.sin(ry) + z * Math.cos(ry); x = t1;
+      t1 = x * Math.cos(rz) - y * Math.sin(rz); y = x * Math.sin(rz) + y * Math.cos(rz); x = t1;
+      const f = 3.4 / (3.4 - z);         // nearer points are larger
+      return [cx + x * f * size, cy - y * f * size, (z + R + TUBE) / (2 * (R + TUBE))];
     }
+    function near(a, b){ const d = Math.abs(((a - b) % TAU + TAU) % TAU); return Math.min(d, TAU - d); }
 
-    // Rotation matrices
-    function rotX(p, a) {
-      const [x,y,z] = p;
-      return [x, y*Math.cos(a)-z*Math.sin(a), y*Math.sin(a)+z*Math.cos(a)];
-    }
-    function rotY(p, a) {
-      const [x,y,z] = p;
-      return [x*Math.cos(a)+z*Math.sin(a), y, -x*Math.sin(a)+z*Math.cos(a)];
-    }
-    function rotZ(p, a) {
-      const [x,y,z] = p;
-      return [x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a), z];
-    }
-
-    // Project 3D -> 2D
-    function project(p, W, H) {
-      const FOV = 3.2;
-      const z = p[2] + FOV;
-      const scale = FOV / z;
-      const cx = W * 0.5;
-      const cy = H * 0.5;
-      const size = Math.min(W, H) * 0.32;
-      return [cx + p[0]*scale*size, cy - p[1]*scale*size, z];
-    }
-
-    function frame() {
-      const W = canvas.offsetWidth;
-      const H = canvas.offsetHeight;
+    let t = 0, last = 0;
+    function draw(){
       ctx.clearRect(0, 0, W, H);
+      cx = W * 0.57; cy = H * 0.5; size = Math.min(W, H) * 0.28;
+      eased.x += (target.x - eased.x) * 0.04; eased.y += (target.y - eased.y) * 0.04;
+      rx = -1.02 - Math.sin(t * 0.35) * 0.09 + (eased.y - 0.5) * 0.35;   // seen at three-quarters from above, breathing slightly
+      ry = Math.sin(t * 0.22) * 0.20 + (eased.x - 0.5) * 0.5;
+      rz = -0.30 + Math.sin(t * 0.17) * 0.06;                           // a fixed slant, so it never lies flat
+      spin = t * 0.16;                                                 // turns about its own axis
 
-      t += 0.004;
-      const rx = 0.35 + (mouse.y - 0.5) * 0.3;
-      const ry = t   + (mouse.x - 0.5) * 0.4;
-      const rz = t * 0.3;
+      // soft warm light behind the ring
+      const glow = ctx.createRadialGradient(cx, cy, size * 0.15, cx, cy, size * 1.7);
+      glow.addColorStop(0, 'rgba(201,169,120,0.16)'); glow.addColorStop(0.55, 'rgba(201,169,120,0.06)'); glow.addColorStop(1, 'rgba(201,169,120,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
-      // Draw U-lines (longitude)
-      for (let ui = 0; ui < SEG_U; ui++) {
-        const u = (ui / SEG_U) * Math.PI * 2;
-        ctx.beginPath();
-        let first = true;
-        for (let vi = 0; vi <= SEG_V; vi++) {
-          const v = (vi / SEG_V) * Math.PI * 2;
-          let p = torusPoint(u, v);
-          p = rotX(p, rx);
-          p = rotY(p, ry);
-          p = rotZ(p, rz);
-          const [px, py, pz] = project(p, W, H);
-          const depth = (pz - 2.5) / 1.5;
-          if (first) { ctx.moveTo(px, py); first=false; }
-          else ctx.lineTo(px, py);
+      const light = t * 0.55;            // where the travelling light is, as an angle round the ring
+      ctx.lineCap = 'round';
+
+      // cross-sections: each small segment fades with its own depth
+      for (let i = 0; i < RINGS; i++){
+        const u = i / RINGS * TAU;
+        const lit = Math.exp(-Math.pow(near(u + spin, light) / 0.55, 2));   // 0…1, strongest under the light
+        let prev = place(u, 0);
+        for (let j = 1; j <= SEG; j++){
+          const cur = place(u, j / SEG * TAU), d = (prev[2] + cur[2]) / 2;
+          const alpha = 0.035 + d * d * 0.30 + lit * d * 0.22;
+          ctx.strokeStyle = 'rgba(' + (lit > 0.35 ? GOLD : INK) + ',' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.55 + d * 0.55 + lit * 0.35;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+          prev = cur;
         }
-        // Depth-based alpha — lines facing camera are more visible
-        const baseA = 0.06 + Math.max(0, Math.cos(u + ry)) * 0.08;
-        ctx.strokeStyle = `rgba(14,14,12,${baseA.toFixed(3)})`;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
       }
-
-      // Draw V-lines (latitude)
-      for (let vi = 0; vi < SEG_V; vi += 3) {
-        const v = (vi / SEG_V) * Math.PI * 2;
-        ctx.beginPath();
-        let first = true;
-        for (let ui = 0; ui <= SEG_U; ui++) {
-          const u = (ui / SEG_U) * Math.PI * 2;
-          let p = torusPoint(u, v);
-          p = rotX(p, rx);
-          p = rotY(p, ry);
-          p = rotZ(p, rz);
-          const [px, py, pz] = project(p, W, H);
-          if (first) { ctx.moveTo(px, py); first=false; }
-          else ctx.lineTo(px, py);
+      // long lines round the ring, quieter
+      for (let b = 0; b < BANDS; b++){
+        const v = b / BANDS * TAU + t * 0.12;
+        let prev = place(0, v);
+        for (let i = 1; i <= 120; i++){
+          const cur = place(i / 120 * TAU, v), d = (prev[2] + cur[2]) / 2;
+          ctx.strokeStyle = 'rgba(' + INK + ',' + (0.02 + d * d * 0.16).toFixed(3) + ')';
+          ctx.lineWidth = 0.5 + d * 0.3;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+          prev = cur;
         }
-        const baseA = 0.04 + Math.max(0, Math.cos(v)) * 0.06;
-        ctx.strokeStyle = `rgba(14,14,12,${baseA.toFixed(3)})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
       }
-
+      // signals: three gold points travelling the outer edge, each with a short fading tail
+      for (let s2 = 0; s2 < 3; s2++){
+        const head = t * (0.5 + s2 * 0.13) + s2 * 2.1;
+        for (let k = 14; k >= 0; k--){
+          const pnt = place(head - k * 0.022, 0), fade = 1 - k / 15;
+          ctx.fillStyle = 'rgba(' + GOLD + ',' + (fade * fade * (0.25 + pnt[2] * 0.7)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(pnt[0], pnt[1], (k === 0 ? 2.4 : 1.3) * (0.6 + pnt[2] * 0.6), 0, TAU); ctx.fill();
+        }
+      }
+    }
+    function frame(now){
+      // skip the work when the tab is hidden or the hero has scrolled away
+      if (!document.hidden && canvas.style.opacity !== '0'){
+        t += Math.min(48, now - (last || now)) / 1000 * 0.9;
+        draw();
+      }
+      last = now;
       requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    if (still){ t = 2.4; draw(); window.addEventListener('resize', draw, {passive:true}); }
+    else requestAnimationFrame(frame);
   })();
 
 });
