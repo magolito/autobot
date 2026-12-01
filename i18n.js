@@ -62,7 +62,7 @@
     'Decision': 'Decisión',
     'Order': 'Orden',
     'Risk Check': 'Control de riesgo',
-    'Every order has to pass your limits.': 'Cada orden debe pasar tus límites.',
+    'Your rules. No exceptions.': 'Tus reglas. Sin excepciones.',
     'Set': 'Fijado',
     'Within cap': 'Dentro del tope',
     'Within limit': 'Dentro del límite',

@@ -390,16 +390,23 @@ footer{flex-wrap:wrap}
 .er-chip.ok .er-dot{background:#4ade80;box-shadow:0 0 5px rgba(74,222,128,.6);}
 .risk-verdict{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);text-align:center;padding:6px;border:1px dashed rgba(255,255,255,.1);border-radius:4px;position:relative;z-index:1;transition:color .3s,border-color .3s;}
 .risk-verdict.ok{color:#4ade80;border:1px solid rgba(74,222,128,.35);}
+.matrix-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.5;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 18%,#000 55%);mask-image:linear-gradient(to bottom,transparent 18%,#000 55%);}
+.exch-tiles{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;flex:1;justify-content:center;}
+.exch-tile{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid rgba(255,255,255,.07);border-radius:5px;background:rgba(255,255,255,.03);font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;letter-spacing:-.01em;color:rgba(255,255,255,.34);transition:color .4s,border-color .4s,background .4s;}
+.exch-tile .engine-pro{margin-left:auto;}
+.exch-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0;transition:background .4s,box-shadow .4s;}
+.exch-tile.on{color:#fff;border-color:rgba(201,169,120,.55);background:rgba(201,169,120,.08);}
+.exch-tile.on .exch-dot{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.7);}
 .ex-log{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1;}
-.ex-log-row{display:flex;align-items:center;gap:7px;font-family:'DM Mono',monospace;font-size:9px;padding:6px 8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:4px;white-space:nowrap;}
+.ex-log-row{display:flex;align-items:center;gap:7px;font-family:'DM Mono',monospace;font-size:9px;padding:6px 8px;background:#0d0d0a;border:1px solid rgba(255,255,255,.08);border-radius:4px;white-space:nowrap;}
 .ex-log-row .t{color:rgba(255,255,255,.26);}
 .ex-log-row .o{flex:1;overflow:hidden;text-overflow:ellipsis;}
 .ex-log-row .o.buy{color:#4ade80;}.ex-log-row .o.sell{color:#e0605a;}
 .ex-log-row .ms{color:rgba(201,169,120,.9);}
-.ex-log-row:nth-child(2){opacity:.7;}.ex-log-row:nth-child(3){opacity:.45;}
+.ex-log-row:nth-child(2)>span{opacity:.7;}.ex-log-row:nth-child(3)>span{opacity:.45;}
 .ex-log-row.new{animation:exLogIn .5s ease;}
 @keyframes exLogIn{from{opacity:0;transform:translateY(-6px);border-color:rgba(201,169,120,.7);}to{opacity:1;transform:none;}}
-.ex-note{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.4);position:relative;z-index:1;margin-top:auto;}
+.ex-note{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);position:relative;z-index:1;margin-top:auto;align-self:flex-start;background:#0d0d0a;padding:4px 7px;border-radius:3px;border:1px solid rgba(255,255,255,.06);}
 @media (prefers-reduced-motion: reduce){.engine-connector-dot,.engine-panel-dots::after,.engine-status-dot{animation:none;}}
 .sig-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:'DM Mono',monospace;font-size:9.5px;padding:7px 8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:4px;position:relative;z-index:1;}
 .sig-label{color:rgba(255,255,255,.5);}
@@ -710,7 +717,11 @@ footer{position:relative;}
   .engine-panel.compact { min-height: auto; padding: 14px 12px 14px; }
   .engine-panel.compact .engine-status { display: none; }
   .engine-panel.compact .engine-panel-label { padding-right: 0; }
-  .engine-row2 .m-hide, .engine-mark-wrap { display: none; }
+  .engine-row2 .m-hide { display: none; }
+  .engine-panel[data-stage="3"] { min-height: 236px; }
+  .exch-tiles { flex-direction: row; }
+  .exch-tile { flex: 1; font-size: 11.5px; padding: 8px 8px; gap: 6px; }
+  .exch-tile .engine-pro { display: none; }
   .engine-subrow-label { margin: 32px 0 14px; }
   .engine-caption { flex-direction: column; gap: 8px; }
 
@@ -967,7 +978,7 @@ nav{
     <div class="engine-panel" data-stage="2">
       <div class="engine-panel-dots"></div>
       <div class="engine-panel-label"><span>Risk Check</span><span class="engine-status"><span class="engine-status-dot"></span>Enforced</span></div>
-      <div class="engine-panel-sub">Every order has to pass your limits.</div>
+      <div class="engine-panel-sub">Your rules. No exceptions.</div>
       <div class="er-grid" id="risk-grid">
         <div class="er-chip ok"><span class="er-chip-label">Stop-loss</span><span class="er-chip-val"><span class="er-dot"></span>Set</span></div>
         <div class="er-chip ok"><span class="er-chip-label">Max size</span><span class="er-chip-val"><span class="er-dot"></span>Within cap</span></div>
@@ -982,6 +993,7 @@ nav{
     <div class="engine-panel" data-stage="3">
       <div class="engine-panel-dots"></div>
       <div class="engine-panel-label"><span>Executor</span><span class="engine-status"><span class="engine-status-dot"></span>Sending</span></div>
+      <canvas id="matrix-canvas" class="matrix-canvas" aria-hidden="true"></canvas>
       <div class="engine-panel-sub">Sends the order in milliseconds.</div>
       <div class="ex-log" id="ex-log" data-no-i18n>
         <div class="ex-log-row"><span class="t">11:48:02</span><span class="o buy">LONG 0.42 BTC</span><span class="ms">31ms</span></div>
@@ -997,9 +1009,12 @@ nav{
       <div class="engine-panel-dots"></div>
       <div class="engine-panel-label"><span>Your Exchange</span><span class="engine-status"><span class="engine-status-dot"></span>Connected</span></div>
       <div class="engine-panel-sub">Filled in your own account.</div>
-      <div class="engine-mark-wrap"><div class="engine-mark"></div></div>
-      <div class="kv-row fill" id="exch-fill-row"><span class="kv-k">Filled</span><span class="kv-v" id="exch-fill" data-no-i18n>LONG 0.42 BTC</span></div>
-      <div class="engine-exch-list" data-no-i18n>BYBIT · HYPERLIQUID · BINANCE <span class="engine-pro">Pro</span></div>
+      <div class="exch-tiles" id="exch-tiles" data-no-i18n>
+        <div class="exch-tile on" data-venue="Bybit"><span class="exch-dot"></span>Bybit</div>
+        <div class="exch-tile" data-venue="Hyperliquid"><span class="exch-dot"></span>Hyperliquid</div>
+        <div class="exch-tile" data-venue="Binance"><span class="exch-dot"></span>Binance <span class="engine-pro">Pro</span></div>
+      </div>
+      <div class="kv-row fill ok" id="exch-fill-row"><span class="kv-k">Filled</span><span class="kv-v" id="exch-fill" data-no-i18n>LONG 0.42 BTC</span></div>
     </div>
 
   </div>
@@ -1498,6 +1513,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCalcula
   const stagePanel = n => sec.querySelector('[data-stage="' + n + '"]');
   const chips = [...sec.querySelectorAll('#risk-grid .er-chip')];
   const verdict = $('risk-verdict'), log = $('ex-log'), fillRow = $('exch-fill-row');
+  const tiles = [...sec.querySelectorAll('.exch-tile')];
   const connectors = [...sec.querySelectorAll('.engine-row .engine-connector')], merge = sec.querySelector('.engine-merge');
   // Pro signals (social, news) send on the faster Pro route; Binance is Pro only.
   const TRADES = [
@@ -1535,7 +1551,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCalcula
       $('ns-bull-row').classList.add('hit');
     }
     chips.forEach(c => c.classList.remove('ok')); verdict.className = 'risk-verdict'; verdict.textContent = 'Waiting';
-    fillRow.classList.remove('ok');
+    fillRow.classList.remove('ok'); tiles.forEach(x => x.classList.remove('on'));
 
     // 1 · strategy turns it into a plan
     later(() => {
@@ -1563,7 +1579,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCalcula
     // 4 · it fills in the client's own exchange account
     later(() => {
       light(stagePanel(4)); connectors[2].classList.add('on');
-      $('exch-fill').textContent = order + ' · ' + t.venue; fillRow.classList.add('ok');
+      $('exch-fill').textContent = order; fillRow.classList.add('ok');
+      tiles.forEach(x => x.classList.toggle('on', x.dataset.venue === t.venue));
     }, 6900);
 
     later(() => { light(null); sec.querySelectorAll('.hit').forEach(r => r.classList.remove('hit')); scanHold = false; }, 8900);
@@ -1588,11 +1605,34 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCalcula
     bearFill.style.width = bear + '%'; bearVal.textContent = bear + '%';
   }
 
+  // Code rain behind the executor's order log.
+  const rain = (function(){
+    const canvas = $('matrix-canvas'); if (!canvas) return { start(){}, stop(){} };
+    const ctx = canvas.getContext('2d'), chars = '01アイウエオカキクケコサシスセソ0123456789ABCDEF$'.split(''), size = 11;
+    let cols = 0, drops = [];
+    function resize(){ if (cols && canvas.width === canvas.clientWidth && canvas.height === canvas.clientHeight) return; canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; cols = Math.max(1, Math.floor(canvas.width / size)); drops = Array.from({length: cols}, () => Math.floor(Math.random() * -20)); }
+    function draw(){
+      ctx.fillStyle = 'rgba(13,13,10,0.16)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = size + 'px monospace';
+      for (let i = 0; i < cols; i++){
+        const y = drops[i] * size;
+        ctx.fillStyle = Math.random() > 0.94 ? 'rgba(220,255,230,0.9)' : 'rgba(74,222,128,0.7)';
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * size, y);
+        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    window.addEventListener('resize', resize, {passive:true});
+    let last = 0, on = false;
+    function loop(ts){ if (!on) return; if (ts - last > 62){ last = ts; draw(); } requestAnimationFrame(loop); }
+    return { start(){ resize(); if (on) return; on = true; requestAnimationFrame(loop); }, stop(){ on = false; } };
+  })();
+
   // Only runs while the section is on screen; people who ask for less motion get the finished still.
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let bg = null;
-  function start(){ if (running || calm) return; running = true; bg = setInterval(tick, 2600); later(runTrade, 600); }
-  function stop(){ running = false; clearInterval(bg); timers.forEach(clearTimeout); timers = []; }
+  function start(){ if (running || calm) return; running = true; rain.start(); bg = setInterval(tick, 2600); later(runTrade, 600); }
+  function stop(){ running = false; rain.stop(); clearInterval(bg); timers.forEach(clearTimeout); timers = []; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), {threshold: 0.15}).observe(sec);
   } else start();
