@@ -1,6 +1,6 @@
 var auth = require('../lib/auth');
 
-var ACTIONS = ['approve', 'reject', 'update_expiry', 'set_manual_base', 'add_snapshot', 'delete_snapshot'];
+var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot'];
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function money(v) { var n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
 
@@ -49,6 +49,18 @@ exports.handler = async function(event) {
       if (!isFinite(deposit)) return auth.jsonResponse(400, { error: 'Money added must be a number (negative for a withdrawal).' });
     }
     if (action === 'delete_snapshot' && !DATE_RE.test(snapDate)) return auth.jsonResponse(400, { error: 'Date must be YYYY-MM-DD.' });
+
+    // The team has copied the client's new key into the bot: delete it from Clerk.
+    if (action === 'clear_pending_key') {
+      var clearRes = await fetch('https://api.clerk.com/v1/users/' + encodeURIComponent(userId) + '/metadata', {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + secretKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ private_metadata: { pending_api_key: null, pending_api_secret: null, pending_api_exchange: null,
+          pending_wallet_address: null, pending_api_key_expiry: null, pending_api_key_submitted_at: null, pending_api_key_applied_at: new Date().toISOString() } })
+      });
+      if (!clearRes.ok) throw new Error('Clerk metadata PATCH failed ' + clearRes.status);
+      return auth.jsonResponse(200, { success: true, action: action });
+    }
 
     // 1. Fetch the current user so we can merge metadata
     var getRes = await fetch('https://api.clerk.com/v1/users/' + encodeURIComponent(userId), {

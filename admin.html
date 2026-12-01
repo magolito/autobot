@@ -399,6 +399,13 @@ nav{background:rgba(242,241,237,.94)!important}
         </div>
       </div>
       <div id="modal-expiry-result" style="display:none;margin-top:8px;font-size:0.78em;padding:8px 12px;border-radius:7px"></div>
+      <!-- A new key the client sent from their dashboard. The key itself is in Clerk (private metadata). -->
+      <div id="modal-newkey" style="display:none;margin-top:12px;padding:12px 14px;border:1px solid var(--border);font-size:0.84em;line-height:1.6">
+        <strong>New key waiting</strong> <span id="modal-newkey-when" style="color:var(--muted2)"></span><br>
+        Copy it from Clerk → this user → Metadata → Private, update the bot, then:
+        <button onclick="markKeyApplied()" id="modal-newkey-btn" style="display:block;margin-top:8px;padding:8px 14px;background:var(--ink);color:#fff;border:none;font-size:0.95em;font-family:sans-serif;cursor:pointer">Mark key as applied</button>
+        <div id="modal-newkey-result" style="display:none;margin-top:8px;color:var(--red)"></div>
+      </div>
 
 
       <!-- Monthly figures (accounts we can't read live, e.g. Bybit) -->
@@ -784,7 +791,7 @@ function renderClientRow(r) {
     + '<td class="'+pnlClass+'">'+pnlStr+'</td>'
     + '<td class="'+(r.ret>=0?'pnl-pos':'pnl-neg')+'">'+retStr+'</td>'
     + '<td><span class="risk-pill '+riskClass+'">'+(c.risk_level||50)+'% · '+riskLabel+'</span></td>'
-    + '<td>'+expiryHtml+'</td>'
+    + '<td>'+expiryHtml+(c.pending_api_key_at?'<div style="font-size:0.72em;font-weight:700;color:var(--gold)">New key waiting</div>':'')+'</td>'
     + '<td style="font-size:0.8em;color:var(--muted2)">'+statusHtml+'</td>'
     + '<td><button class="view-btn" onclick="openModal('+r.index+')">View →</button></td>';
 }
@@ -854,9 +861,14 @@ function openModal(index) {
     expiryDisplay.innerHTML = '<span style="color:'+color+';font-weight:600">' + expStr + '</span> <span style="color:var(--muted);font-size:0.85em">(' + (daysLeft<=0?'expired':daysLeft+'d remaining') + ')</span>';
     expiryInput.value = c.hl_api_key_expiry.split('T')[0];
   } else {
-    expiryDisplay.textContent = 'Not configured — add hl_api_key_expiry to Clerk publicMetadata.';
+    expiryDisplay.textContent = 'Not set — pick the date the client\'s key expires.';
     expiryInput.value = '';
   }
+  document.getElementById('modal-newkey').style.display = c.pending_api_key_at ? 'block' : 'none';
+  document.getElementById('modal-newkey-result').style.display = 'none';
+  document.getElementById('modal-newkey-btn').disabled = false;
+  var _nk = typeof c.pending_api_key_at === 'string' ? new Date(c.pending_api_key_at) : null;
+  document.getElementById('modal-newkey-when').textContent = _nk && !isNaN(_nk) ? '· sent ' + _nk.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : '';
 
   var posEl = document.getElementById('modal-positions');
   if (d.positions.length === 0) {
@@ -917,6 +929,30 @@ function openModal(index) {
   document.getElementById('client-modal').dataset.clientIndex = index;
 
   document.getElementById('client-modal').classList.add('open');
+}
+
+// The team has put the client's new key into the bot: delete it from Clerk.
+function markKeyApplied() {
+  var index = parseInt(document.getElementById('client-modal').dataset.clientIndex);
+  var c = _clients.filter(function(cl){ return cl.configured; })[index];
+  var btn = document.getElementById('modal-newkey-btn'), resultEl = document.getElementById('modal-newkey-result');
+  if (!c) return;
+  btn.disabled = true; resultEl.style.display = 'none';
+  authFetch('/.netlify/functions/update-client', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: c.id, action: 'clear_pending_key' })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if (d.error) throw new Error(d.error);
+    c.pending_api_key_at = null;
+    document.getElementById('modal-newkey').style.display = 'none';
+  })
+  .catch(function(e){
+    btn.disabled = false;
+    resultEl.textContent = 'Could not clear the key: ' + e.message; resultEl.style.display = 'block';
+  });
 }
 
 function saveExpiryDate() {

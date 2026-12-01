@@ -257,6 +257,28 @@ input:focus,textarea:focus{border-color:rgba(14,14,12,0.45)!important;box-shadow
 .pd-actions{margin-left:auto;display:flex;gap:8px;}
 .pd-chip{font:400 13px 'DM Sans',sans-serif;color:var(--gray-mid);background:none;border:1px solid var(--line);padding:7px 14px;cursor:pointer;border-radius:999px;}
 .pd-chip:hover{color:var(--ink);border-color:rgba(14,14,12,0.35);}
+/* API key: expiry banner + setup / renewal form */
+.pd-keybar{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);font:400 14px 'DM Sans',sans-serif;color:var(--ink);}
+.pd-keybar[hidden]{display:none;}
+.pd-keybar.is-urgent{background:var(--dn);color:#fff;}
+.pd-keybar button{font:500 13px 'DM Sans',sans-serif;background:var(--ink);color:var(--paper);border:none;padding:8px 16px;cursor:pointer;}
+.pd-keybar.is-urgent button{background:#fff;color:var(--dn);}
+.ak{max-height:92vh;overflow-y:auto;padding:32px 34px!important;}
+.ak-tag{font:400 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:10px;}
+.ak-title{font-size:26px;line-height:1.15;margin:0 0 8px;}
+.ak-sub{font-size:14px;line-height:1.6;color:var(--gray-mid);margin:0 0 20px;}
+.ak-field{display:block;margin-bottom:14px;}
+.ak-field[hidden]{display:none;}
+.ak-field>span{display:block;font:400 11px 'DM Mono',monospace;letter-spacing:0.07em;text-transform:uppercase;color:var(--gray-mid);margin-bottom:6px;}
+.ak-field input,.ak-field select{width:100%;box-sizing:border-box;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:0;color:var(--ink);font:400 14px 'DM Sans',sans-serif;outline:none;}
+.ak-field input:focus,.ak-field select:focus{border-color:rgba(14,14,12,0.45);}
+.ak-hint{font-size:12.5px;line-height:1.6;color:var(--gray-mid);margin:0 0 18px;}
+.ak-submit{width:100%;padding:14px;font-size:15px;cursor:pointer;}
+.ak-submit:disabled{opacity:0.6;cursor:default;}
+.ak-ok,.ak-err{margin-top:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;border:1px solid var(--line);}
+.ak-ok{color:var(--up);}
+.ak-err{color:var(--dn);}
+.ak-later{display:block;margin:14px auto 0;background:none;border:none;font:400 13px 'DM Sans',sans-serif;color:var(--gray);cursor:pointer;}
 #risk-btn-val{color:var(--ink);font-weight:500;}
 .pd-main{max-width:1040px;margin:0 auto;padding:56px 48px 80px;}
 .pd-who{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--gray-mid);margin-bottom:40px;}
@@ -425,7 +447,26 @@ nav.pd-nav{position:static!important;width:auto!important;background:none!import
   </div>
 </section>
 
-<div id="apikey-modal"><div class="apikey-card"><div style="font-size:0.67em;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#f87171;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><span style="width:5px;height:5px;border-radius:50%;background:#f87171;animation:pulse 2s infinite;"></span>API Key Renewal</div><div style="font-family:'Playfair Display',serif;font-size:1.4em;font-weight:800;margin-bottom:6px;color:#fff;" id="apikey-modal-title">Submit New API Key</div><div style="color:#a3a19a;font-size:0.84em;line-height:1.6;margin-bottom:22px;" id="apikey-modal-sub">Your Hyperliquid API key is expiring. Paste your new key below securely.</div><textarea id="apikey-input" placeholder="Paste API key here…" style="width:100%;padding:12px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.055);border-radius:10px;color:#fff;font-size:0.86em;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;min-height:80px;box-sizing:border-box;margin-bottom:12px;"></textarea><button id="apikey-submit-btn" onclick="submitApiKey()" style="width:100%;padding:13px;background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;border:none;border-radius:10px;font-size:0.9em;font-weight:700;font-family:'Playfair Display',serif;cursor:pointer;transition:all 0.2s;">Send Key →</button><div id="apikey-success" style="background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);border-radius:9px;padding:12px 14px;font-size:0.83em;color:#4ade80;margin-top:12px;display:none;line-height:1.6;">✅ Key sent securely to account manager.</div><div id="apikey-error" style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:9px;padding:10px 14px;font-size:0.82em;color:#f87171;margin-top:12px;display:none;"></div><div style="text-align:center;margin-top:16px;font-size:0.78em;color:#75736d;"><span style="cursor:pointer;" onclick="closeApikeyModal()">Close</span></div></div></div>
+<div id="apikey-modal"><div class="apikey-card ak">
+  <div class="ak-tag" id="ak-tag">API key</div>
+  <h2 class="ak-title" id="apikey-modal-title">Renew your API key</h2>
+  <p class="ak-sub" id="apikey-modal-sub"></p>
+  <label class="ak-field" id="ak-exchange-row"><span>Exchange</span>
+    <select id="ak-exchange" onchange="akSyncFields()"><option value="" disabled selected>Select one</option><option value="hyperliquid">Hyperliquid</option><option value="bybit">Bybit</option><option value="binance">Binance (AutoBot Pro)</option></select></label>
+  <label class="ak-field" id="ak-wallet-row"><span>Wallet address</span>
+    <input id="ak-wallet" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+  <label class="ak-field"><span id="ak-key-label">API key</span>
+    <input id="apikey-input" type="password" placeholder="Paste it here" autocomplete="off" spellcheck="false"></label>
+  <label class="ak-field" id="ak-secret-row"><span>API secret</span>
+    <input id="ak-secret" type="password" placeholder="Paste it here" autocomplete="off" spellcheck="false"></label>
+  <label class="ak-field"><span id="ak-expiry-label">Expires on</span>
+    <input id="ak-expiry" type="date"></label>
+  <p class="ak-hint" id="ak-hint"></p>
+  <button id="apikey-submit-btn" class="ak-submit" onclick="submitApiKey()">Send key →</button>
+  <div id="apikey-success" class="ak-ok" style="display:none">Received. Our team will update your bot and confirm.</div>
+  <div id="apikey-error" class="ak-err" style="display:none"></div>
+  <button type="button" class="ak-later" id="ak-later" onclick="closeApikeyModal()">Close</button>
+</div></div>
 
 <div id="wallet-modal"><div class="wallet-modal-card"><div class="wallet-modal-tag">Hyperliquid Integration</div><div class="wallet-modal-title">Connect your wallet</div><div class="wallet-modal-sub">Enter your Hyperliquid wallet address to load live trading data.</div><div id="wallet-modal-error" class="wallet-modal-error"></div><input class="wallet-modal-input" id="wallet-address-input" type="text" placeholder="0xYourHyperliquidAddress…" autocomplete="off" spellcheck="false"><div class="wallet-modal-actions"><button class="wallet-modal-cancel" onclick="closeWalletModal()">Skip for now</button><button class="wallet-modal-save" onclick="saveWalletAddress()">Save &amp; Load Data →</button></div><div class="wallet-modal-note">🔒 Your address is stored locally. It is public-read-only — no private keys needed.</div></div></div>
 
@@ -441,10 +482,12 @@ nav.pd-nav{position:static!important;width:auto!important;background:none!import
     <div class="pd-actions">
       <button id="risk-btn" class="pd-chip" onclick="showRiskModal()">Risk <span id="risk-btn-val">—</span></button>
       <button id="wallet-btn" class="pd-chip pd-live-only" onclick="showWalletModal()">Connect wallet</button>
+      <button id="apikey-btn" class="pd-chip" onclick="showApikeyModal()">API key</button>
       <button class="pd-chip" onclick="doLogout()">Log out</button>
     </div>
   </header>
 
+  <div id="key-banner" class="pd-keybar" role="status" hidden><span id="key-banner-text"></span><button type="button" onclick="showApikeyModal('renewal')">Renew key</button></div>
   <main class="pd-main">
     <section id="tab-overview" class="pd-hero">
       <div class="pd-who">
@@ -754,6 +797,7 @@ function showDashboard(u){
   updateAnalyticsCards();
   updateRiskMonitor();
   if(rlEffective==null){loadSavedRiskLevel();}
+  akCheckOnLoad(m,um);
   // Exchange routing: Bybit clients pull through the signed proxy keyed by their Clerk user_id;
   // Hyperliquid clients keep the existing wallet-address flow.
   var exch=((m.exchange||um.exchange||'hyperliquid')+'').toLowerCase();
@@ -1020,7 +1064,21 @@ function submitRiskRequest(){
     Clerk.user.update({
       unsafeMetadata: Object.assign({}, Clerk.user.unsafeMetadata||{}, { pending_risk_request: payload })
     }).catch(function(ex){ console.warn('Clerk risk update:', ex); });
+    // Email the team so the request doesn't wait for someone to open the admin panel.
+    notifyTeam({ type: 'risk_request', requested_level: v }).catch(function(ex){ console.warn('Risk request email:', ex); });
   }
+}
+// Sends a signed-in client's request to the team (netlify/functions/send-notification.js).
+function notifyTeam(body){
+  if(!(window.Clerk && Clerk.session)) return Promise.reject(new Error('Not signed in'));
+  return Clerk.session.getToken().then(function(token){
+    return fetch('/.netlify/functions/send-notification',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+  }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(j){
+      if(!r.ok){ var err=new Error('HTTP '+r.status); if(r.status===400&&j&&j.error) err.userMessage=j.error; throw err; }
+      return j;
+    });
+  });
 }
 
 // ---------- Statements ----------
@@ -1181,9 +1239,88 @@ function saveWalletAddress(){
 }
 
 // ---------- API-key modal ----------
-function showApikeyModal(){document.getElementById('apikey-modal').classList.add('open');}
+// ---------- API key: first-time setup, renewal, expiry countdown ----------
+var _akMode='renewal';
+var AK_NAMES={hyperliquid:'Hyperliquid',bybit:'Bybit',binance:'Binance'};
+function _akMeta(){return (window.Clerk&&Clerk.user&&Clerk.user.publicMetadata)||{};}
+// Whole days from today until a YYYY-MM-DD date (0 = today, negative = past); null if there is no date.
+function akDaysUntil(ymd){
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd||'')); if(!m) return null;
+  var n=new Date();
+  return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);
+}
+function akLongDate(ymd){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd||''));return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';}
+function akSyncFields(){
+  var meta=_akMeta(), sel=document.getElementById('ak-exchange'), ex=sel.value, hl=ex==='hyperliquid';
+  document.getElementById('ak-exchange-row').hidden=!!(meta.exchange||meta.hl_address);
+  document.getElementById('ak-wallet-row').hidden=!hl||!!meta.hl_address;
+  document.getElementById('ak-secret-row').hidden=hl||!ex;
+  document.getElementById('ak-key-label').textContent=hl?'API wallet private key':'API key';
+  document.getElementById('ak-expiry-label').textContent=hl?'Expires on':'Expires on (leave empty if it never expires)';
+  document.getElementById('ak-hint').textContent=
+    hl?'On Hyperliquid, open More → API, create an API wallet and authorize it (180 days is the longest it allows). Paste its private key here, with the date it stops being valid. An API wallet can trade but can never withdraw.'
+    :ex==='bybit'?'On Bybit, create a key under API Management with withdrawals turned off. A key with no IP address bound to it expires after 3 months.'
+    :ex==='binance'?'On Binance, create a key under API Management with withdrawals turned off.'
+    :'Never enable withdrawals on a key you share.';
+}
+function showApikeyModal(mode){
+  var meta=_akMeta(), ex=String(meta.exchange||(meta.hl_address?'hyperliquid':'')).toLowerCase();
+  _akMode=mode||(meta.api_key_submitted_at||meta.exchange||meta.hl_address?'renewal':'setup');
+  var setup=_akMode==='setup';
+  document.getElementById('ak-tag').textContent=setup?'Get started':'API key';
+  document.getElementById('apikey-modal-title').textContent=setup?'Connect your exchange':'Renew your API key';
+  var days=akDaysUntil(meta.hl_api_key_expiry);
+  document.getElementById('apikey-modal-sub').textContent=setup
+    ?'AutoBot trades inside your own exchange account. Send us the key that lets it place orders; your funds stay with you.'
+    :(days===null?'Send a new key whenever you replace the one AutoBot uses.':days<0?'Your key expired on '+akLongDate(meta.hl_api_key_expiry)+'. Send a new one so AutoBot can keep trading.':'Your current key expires on '+akLongDate(meta.hl_api_key_expiry)+'. Send a new one before then so AutoBot keeps trading.');
+  var sel=document.getElementById('ak-exchange'); sel.value=AK_NAMES[ex]?ex:'';
+  ['ak-wallet','apikey-input','ak-secret','ak-expiry'].forEach(function(id){document.getElementById(id).value='';});
+  var t=new Date(); t.setDate(t.getDate()+1);
+  document.getElementById('ak-expiry').min=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+  document.getElementById('apikey-error').style.display='none'; document.getElementById('apikey-success').style.display='none';
+  var b=document.getElementById('apikey-submit-btn'); b.disabled=false; b.textContent='Send key →';
+  document.getElementById('ak-later').textContent=setup?'Do this later':'Close';
+  akSyncFields();
+  document.getElementById('apikey-modal').classList.add('open');
+}
 function closeApikeyModal(){document.getElementById('apikey-modal').classList.remove('open');}
-function submitApiKey(){var k=document.getElementById('apikey-input').value.trim(),b=document.getElementById('apikey-submit-btn'),e=document.getElementById('apikey-error');e.style.display='none';if(!k){e.textContent='Please enter an API key.';e.style.display='block';return;}b.disabled=true;b.textContent='Sending…';setTimeout(function(){document.getElementById('apikey-success').style.display='block';b.textContent='✅ Sent';setTimeout(function(){closeApikeyModal();},2000);},1500);}
+function submitApiKey(){
+  var b=document.getElementById('apikey-submit-btn'),e=document.getElementById('apikey-error'),ok=document.getElementById('apikey-success');
+  function fail(msg){e.textContent=msg;e.style.display='block';}
+  var ex=document.getElementById('ak-exchange').value, key=document.getElementById('apikey-input').value.trim();
+  var body={type:_akMode==='setup'?'api_key_setup':'api_key_renewal',exchange:ex,api_key:key,
+    api_secret:document.getElementById('ak-secret').value.trim(),wallet_address:document.getElementById('ak-wallet').value.trim(),expires_on:document.getElementById('ak-expiry').value};
+  e.style.display='none';
+  if(!ex) return fail('Choose your exchange.');
+  if(!key) return fail(ex==='hyperliquid'?'Paste your API wallet private key.':'Paste your API key.');
+  if(ex==='hyperliquid'&&!body.expires_on) return fail('Enter the date your API wallet expires.');
+  b.disabled=true;b.textContent='Sending…';
+  // Stored server-side on the client's own record; the team is emailed that a key is waiting (never the key itself).
+  notifyTeam(body).then(function(){
+    ['apikey-input','ak-secret'].forEach(function(id){document.getElementById(id).value='';});
+    ok.style.display='block';b.textContent='Sent';
+    setTimeout(function(){location.reload();},2200);   // reload picks up the new expiry date and wallet
+  }).catch(function(ex2){
+    console.warn('API key submit:',ex2);
+    b.disabled=false;b.textContent='Send key →';
+    fail(ex2&&ex2.userMessage?ex2.userMessage:'Your key was not sent. Please try again, or contact your account manager.');
+  });
+}
+// Countdown banner from 15 days before expiry; offers first-time setup to accounts nobody has configured yet.
+function akCheckOnLoad(m,um){
+  var bar=document.getElementById('key-banner'), days=akDaysUntil(m.hl_api_key_expiry);
+  var name=AK_NAMES[String(m.exchange||'hyperliquid').toLowerCase()]||'exchange';
+  if(bar){
+    if(days!==null&&days<=15){
+      document.getElementById('key-banner-text').textContent=days<0?'Your '+name+' API key expired on '+akLongDate(m.hl_api_key_expiry)+'. AutoBot cannot trade until you send a new one.'
+        :days===0?'Your '+name+' API key expires today.'
+        :'Your '+name+' API key expires in '+days+(days===1?' day':' days')+', on '+akLongDate(m.hl_api_key_expiry)+'.';
+      bar.classList.toggle('is-urgent',days<=5); bar.hidden=false;
+    } else { bar.hidden=true; }
+  }
+  var configured=m.exchange||m.hl_address||um.hl_address||m.data_mode||m.api_key_submitted_at||parseFloat(m.initial_capital)>0;
+  if(!configured) showApikeyModal('setup');
+}
 
 // ---------- Hyperliquid data ----------
 function fetchHyperliquidDirect(a){

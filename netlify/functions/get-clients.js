@@ -82,6 +82,7 @@ exports.handler = async function(event) {
       var meta       = user.public_metadata  || {};
       var unsafeMeta = user.unsafe_metadata  || {};
       var pending    = unsafeMeta.pending_risk_request || null;
+      var privateMeta = user.private_metadata || {};
 
       var lastSignIn = user.last_sign_in_at
         ? new Date(user.last_sign_in_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -102,6 +103,7 @@ exports.handler = async function(event) {
         hl_address:             meta.hl_address      || null,
         initial_capital:        meta.initial_capital || null,
         risk_level:             meta.risk_level      || 50,
+        hl_api_key_expiry:      meta.hl_api_key_expiry || null,
         data_mode:              meta.data_mode       || (exchange === 'bybit' ? 'manual' : 'live'),
         start_date:             meta.start_date      || null,
         manual_snapshots:       Array.isArray(meta.manual_snapshots) ? meta.manual_snapshots : [],
@@ -110,7 +112,9 @@ exports.handler = async function(event) {
         last_sign_in:           lastSignIn,
         banned:                 user.banned || false,
         configured:             configured,
-        pending_risk_request:   pending
+        pending_risk_request:   pending,
+        // Only whether a new key is waiting and when it arrived — never the key itself.
+        pending_api_key_at:     privateMeta.pending_api_key ? (privateMeta.pending_api_key_submitted_at || true) : null
       };
     });
 
