@@ -102,6 +102,7 @@ exports.handler = async function(event) {
         hl_address:             meta.hl_address      || null,
         initial_capital:        meta.initial_capital || null,
         risk_level:             meta.risk_level      || 50,
+        hl_api_key_expiry:      meta.hl_api_key_expiry || null,
         data_mode:              meta.data_mode       || (exchange === 'bybit' ? 'manual' : 'live'),
         start_date:             meta.start_date      || null,
         manual_snapshots:       Array.isArray(meta.manual_snapshots) ? meta.manual_snapshots : [],

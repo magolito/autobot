@@ -1020,7 +1020,16 @@ function submitRiskRequest(){
     Clerk.user.update({
       unsafeMetadata: Object.assign({}, Clerk.user.unsafeMetadata||{}, { pending_risk_request: payload })
     }).catch(function(ex){ console.warn('Clerk risk update:', ex); });
+    // Email the team so the request doesn't wait for someone to open the admin panel.
+    notifyTeam({ type: 'risk_request', requested_level: v }).catch(function(ex){ console.warn('Risk request email:', ex); });
   }
+}
+// Sends a signed-in client's request to the team (netlify/functions/send-notification.js).
+function notifyTeam(body){
+  if(!(window.Clerk && Clerk.session)) return Promise.reject(new Error('Not signed in'));
+  return Clerk.session.getToken().then(function(token){
+    return fetch('/.netlify/functions/send-notification',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
 }
 
 // ---------- Statements ----------
@@ -1183,7 +1192,21 @@ function saveWalletAddress(){
 // ---------- API-key modal ----------
 function showApikeyModal(){document.getElementById('apikey-modal').classList.add('open');}
 function closeApikeyModal(){document.getElementById('apikey-modal').classList.remove('open');}
-function submitApiKey(){var k=document.getElementById('apikey-input').value.trim(),b=document.getElementById('apikey-submit-btn'),e=document.getElementById('apikey-error');e.style.display='none';if(!k){e.textContent='Please enter an API key.';e.style.display='block';return;}b.disabled=true;b.textContent='Sending…';setTimeout(function(){document.getElementById('apikey-success').style.display='block';b.textContent='✅ Sent';setTimeout(function(){closeApikeyModal();},2000);},1500);}
+function submitApiKey(){
+  var inp=document.getElementById('apikey-input'),k=inp.value.trim(),b=document.getElementById('apikey-submit-btn'),e=document.getElementById('apikey-error'),ok=document.getElementById('apikey-success');
+  e.style.display='none';
+  if(!k){e.textContent='Please enter an API key.';e.style.display='block';return;}
+  b.disabled=true;b.textContent='Sending…';
+  // Stored server-side on the client's own record; the team is emailed that a key is waiting (never the key itself).
+  notifyTeam({type:'api_key_renewal',api_key:k}).then(function(){
+    inp.value='';ok.style.display='block';b.textContent='✅ Sent';
+    setTimeout(function(){closeApikeyModal();b.disabled=false;b.textContent='Send Key →';ok.style.display='none';},2000);
+  }).catch(function(ex){
+    console.warn('API key submit:',ex);
+    b.disabled=false;b.textContent='Send Key →';
+    e.textContent='Your key was not sent. Please try again, or contact your account manager.';e.style.display='block';
+  });
+}
 
 // ---------- Hyperliquid data ----------
 function fetchHyperliquidDirect(a){
