@@ -597,6 +597,10 @@ function showAdminDashboard(user) {
   var email = user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '';
   var name = (user.firstName || '') + ' ' + (user.lastName || '');
   document.getElementById('admin-user-label').textContent = '● ' + name.trim();
+  // the sign-in and code screens must go away once you are in
+  ['login-screen','totp-screen'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  var tb = document.getElementById('totp-btn'); if (tb) { tb.disabled = false; tb.innerHTML = '<span>Verify →</span>'; }
+  var tc = document.getElementById('totp-code'); if (tc) tc.value = '';
   document.getElementById('admin-nav').style.display = 'block';
   document.getElementById('admin-screen').style.display = 'block';
   loadClients();
