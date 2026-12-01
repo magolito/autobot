@@ -498,6 +498,8 @@ html.dk .pd-chart-top .time-pills{margin-left:auto;}
 .pd-plot{position:relative;flex:1;min-height:0;cursor:crosshair;}
 html.dk .pd-plot .pd-chart-svg{position:absolute;inset:0;width:100%;height:100%;}
 .pd-plot{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:100% 25%;}
+.eq-ylab{position:absolute;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;padding:4px 0;pointer-events:none;font:400 10px 'DM Mono',monospace;color:#7f7d76;text-align:right;}
+.eq-ylab span{background:rgba(13,13,11,.7);padding:1px 4px;border-radius:3px;}
 .eq-line,.eq-dot{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s;}
 .eq-line{top:0;bottom:0;width:1px;background:rgba(201,169,120,.6);}
 .eq-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#f2f1ed;box-shadow:0 0 0 3px rgba(201,169,120,.35);}
@@ -543,7 +545,7 @@ html.dk footer{margin-top:0;}
 .mb-half.bot i{border-radius:0 0 4px 4px;background:linear-gradient(180deg,rgba(240,119,107,.55),#f0776b);}
 .mb-col b{font:400 10px 'DM Mono',monospace;color:#b5b2aa;padding:2px 0;white-space:nowrap;}
 .mb-col.up b{color:#4ade80;}.mb-col.dn b{color:#f0776b;}
-.mb-col.mod i{opacity:.42;}
+.mb-col.mod i{opacity:.6;}.mb-col.ill i{opacity:.3;}
 .mb-col>span{height:18px;font:400 9.5px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7f7d76;line-height:18px;}
 .mb-plot.many{gap:3px;}.mb-plot.many .mb-half i{width:70%;max-height:100%;}
 .mb-chips{display:flex;gap:20px;flex-wrap:nowrap;overflow:hidden;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);}
@@ -734,14 +736,14 @@ html.dk footer{margin-top:0;}
           <span class="pd-label">Account value over time</span><span class="pd-tag pd-model-only" title="Only the start, withdrawals and reported balances are this account's own figures. The path between them is illustrative.">Illustrative path</span><span class="pd-read" id="eq-read"></span>
           <div class="time-pills"><button class="time-pill" onclick="setPeriod(30,this)">1M</button><button class="time-pill" onclick="setPeriod(90,this)">3M</button><button class="time-pill" onclick="setPeriod(365,this)">1Y</button><button class="time-pill active" onclick="setPeriod(9999,this)">All</button></div>
         </div>
-        <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
+        <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><div class="eq-ylab" id="eq-ylab"></div><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
         <div class="chart-labels-x" id="x-labels"></div>
         <span id="equity-current-val" hidden></span>
       </div>
     </section>
 
     <section id="tab-analytics" class="pd-sec">
-      <div class="pd-sec-head"><h2 class="pd-h2">Monthly results <span class="pd-tag pd-model-only">Faded bars are modeled</span></h2><span class="pd-total" id="monthly-total"></span></div>
+      <div class="pd-sec-head"><h2 class="pd-h2">Monthly results <span class="pd-tag pd-model-only">Faded bars are illustrative</span></h2><span class="pd-total" id="monthly-total"></span></div>
       <p class="pd-note" id="monthly-note" hidden></p>
       <div id="monthly-bars-svg-wrap" class="pd-bars"></div>
       <div class="pd-two">
@@ -1130,7 +1132,15 @@ function drawEquity(days){
   window._eq={d:d,pts:pts,W:W,H:H};
   var color = d[d.length-1].v>=d[0].v ? '#4ade80' : '#f0776b';
   var grad = color==='#4ade80' ? '0 0 0 0' : '0 0 0 0'; // placeholder
-  e.innerHTML='<defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity="0.22"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="M '+ps[0]+' L '+ps.join(' L ')+' L '+(W-pad)+','+(H-pad)+' L '+pad+','+(H-pad)+' Z" fill="url(#gfill)"/><polyline points="'+ps.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  // Smooth curve through the points (Catmull-Rom), instead of straight segments.
+  var path='M '+pts[0].x+','+pts[0].y;
+  for(var pi=0;pi<pts.length-1;pi++){var p0=pts[Math.max(0,pi-1)],p1=pts[pi],p2=pts[pi+1],p3=pts[Math.min(pts.length-1,pi+2)];
+    var clampY=function(y){return Math.max(pad,Math.min(H-pad,y));};
+    path+=' C '+(p1.x+(p2.x-p0.x)/6).toFixed(1)+','+clampY(p1.y+(p2.y-p0.y)/6).toFixed(1)+' '+(p2.x-(p3.x-p1.x)/6).toFixed(1)+','+clampY(p2.y-(p3.y-p1.y)/6).toFixed(1)+' '+p2.x+','+p2.y;}
+  e.innerHTML='<defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity="0.22"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="'+path+' L '+pts[pts.length-1].x+','+(H-pad)+' L '+pts[0].x+','+(H-pad)+' Z" fill="url(#gfill)"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  // Value scale on the right: top, middle and bottom of the visible range.
+  var yl=document.getElementById('eq-ylab');
+  if(yl){var k=function(v){return '$'+(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1000)+'k');};yl.innerHTML='<span>'+k(mx)+'</span><span>'+k((mx+mn)/2)+'</span><span>'+k(mn)+'</span>';}
   if(xEl&&MANUAL_MODE){var fm=function(t){return t.toLocaleDateString('en-US',{month:'short',year:'numeric'});};xEl.innerHTML='<span>'+fm(d[0].d)+'</span><span>'+fm(d[d.length-1].d)+'</span>';return;}
   if(xEl){var xl='',step=Math.max(1,Math.floor(d.length/5));for(var i=0;i<d.length;i+=step){xl+='<span>'+d[i].d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span>';}xEl.innerHTML=xl;}
 }
@@ -1166,21 +1176,22 @@ function drawMonthly(){
   var rows=monthlyData.map(function(m){var o=(m.open>0?m.open:INITIAL_CAPITAL);m.updatedYear=(/\d{4}/.exec(m.label)||[''])[0];return{m:m,pct:o>0?m.pnl/o*100:0};});
   var mx=Math.max.apply(null,rows.map(function(r){return Math.abs(r.pct);}))||1;
   var many=rows.length>14,every=Math.ceil(rows.length/14);
+  var real=rows.filter(function(r){return !r.m.illustrative;});if(!real.length)real=rows;
   var f1=function(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';};
   var cols=rows.map(function(r,i){
     var up=r.pct>=0,h=Math.max(3,Math.abs(r.pct)/mx*100).toFixed(1);
-    var tip=r.m.label+(r.m.modeled?' (modeled)':'')+': '+(r.m.pnl>=0?'+':'-')+'$'+Math.abs(Math.round(r.m.pnl)).toLocaleString()+' ('+f1(r.pct)+')';
+    var tip=r.m.label+(r.m.illustrative?' (illustrative)':r.m.modeled?' (modeled)':'')+': '+(r.m.pnl>=0?'+':'-')+'$'+Math.abs(Math.round(r.m.pnl)).toLocaleString()+' ('+f1(r.pct)+')';
     var lab=many?'':'<b>'+f1(r.pct)+'</b>';
-    return '<div class="mb-col'+(up?' up':' dn')+(r.m.modeled?' mod':'')+'" title="'+tip+'">'
+    return '<div class="mb-col'+(up?' up':' dn')+(r.m.illustrative?' ill':r.m.modeled?' mod':'')+'" title="'+tip+'">'
       +'<div class="mb-half top">'+(up?lab+'<i style="height:'+h+'%"></i>':'')+'</div>'
       +'<div class="mb-half bot">'+(up?'':'<i style="height:'+h+'%"></i>'+lab)+'</div>'
-      +'<span>'+((i%every===0)?r.m.short:'')+'</span></div>';
+      +'<span>'+(many?((r.m.updated&&r.m.updated.getMonth()===0)?r.m.updated.getFullYear():(rows.length<=30&&i%every===0?r.m.short:'')):r.m.short)+'</span></div>';
   }).join('');
-  var best=rows.reduce(function(a,r){return r.pct>a.pct?r:a;},rows[0]),worst=rows.reduce(function(a,r){return r.pct<a.pct?r:a;},rows[0]);
-  var avg=rows.reduce(function(t,r){return t+r.pct;},0)/rows.length;
+  var best=real.reduce(function(a,r){return r.pct>a.pct?r:a;},real[0]),worst=real.reduce(function(a,r){return r.pct<a.pct?r:a;},real[0]);
+  var avg=real.reduce(function(t,r){return t+r.pct;},0)/real.length;
   var chip=function(k,v,sub,cls){return '<div class="mb-chip"><span>'+k+'</span><b class="'+cls+'">'+v+'</b><em>'+sub+'</em></div>';};
   w.innerHTML='<div class="mb-plot'+(many?' many':'')+'">'+cols+'</div><div class="mb-chips">'
-    +chip('Best',f1(best.pct),best.m.short+' '+best.m.updatedYear,'pd-up')+chip('Worst',f1(worst.pct),worst.m.short+' '+worst.m.updatedYear,worst.pct<0?'pd-dn':'pd-up')+chip('Average',f1(avg),'per month',''+(avg>=0?'pd-up':'pd-dn'))+'</div>';
+    +chip('Best',f1(best.pct),best.m.short+' '+best.m.updatedYear,'pd-up')+chip('Worst',f1(worst.pct),worst.m.short+' '+worst.m.updatedYear,worst.pct<0?'pd-dn':'pd-up')+chip('Average',f1(avg),(real.length<rows.length?'last '+real.length+' months':'per month'),''+(avg>=0?'pd-up':'pd-dn'))+'</div>';
 }
 
 // ---------- Activity feed ----------
@@ -1831,9 +1842,26 @@ function renderManualAccount(m){
   // Chart and monthly bars may include modeled months; statements only ever list reported figures.
   monthlyData=periodsOf(snaps).filter(function(x){return !x.multi;});
   statementsData=periodsOf(realSnaps).reverse();
+  // Illustrative months: where the chart path is illustrative, show its month-to-month changes as (faded) bars too,
+  // so the tile covers the account's whole life. They never count toward positive months, best, worst or average.
+  if(m.modeled_path&&ALL_EQUITY.length>40&&snaps.length){
+    var first=snaps[0],ill=[],pv=base,at=function(d){var v=base;for(var i=0;i<ALL_EQUITY.length&&ALL_EQUITY[i].d<=d;i++)v=ALL_EQUITY[i].v;return v;};
+    if((first.date-start)/864e5>45){
+      for(var mi=0;mi<600;mi++){
+        var md=new Date(start.getFullYear(),start.getMonth()+mi+1,0,12),last=md.getTime()>=first.date.getTime()-864e5*3;
+        if(md.getTime()<start.getTime()+864e5*10){continue;}
+        var cv=last?first.balance-first.deposit:at(md),dd=last?first.date:md;
+        ill.push({key:dd.getFullYear()+'-'+('0'+(dd.getMonth()+1)).slice(-2)+'-ill',label:dd.toLocaleDateString('en-US',{month:'long',year:'numeric'}),short:dd.toLocaleDateString('en-US',{month:'short'}),
+          pnl:cv-pv,tradeCount:0,trades:[],manual:true,modeled:true,illustrative:true,multi:false,open:pv,close:cv,deposit:0,updated:dd});
+        pv=cv;if(last)break;
+      }
+      monthlyData=ill.concat(monthlyData);
+    }
+  }
   trades=[];positions=[];OPEN_POSITIONS=0;activityLog=[];
-  var upMonths=monthlyData.filter(function(x){return x.pnl>0;}).length;
-  WIN_RATE=monthlyData.length?Math.round(upMonths/monthlyData.length*100):0;
+  var counted=monthlyData.filter(function(x){return !x.illustrative;});
+  var upMonths=counted.filter(function(x){return x.pnl>0;}).length;
+  WIN_RATE=counted.length?Math.round(upMonths/counted.length*100):0;
 
   renderAllCounters();renderPositions();renderRecentTrades();renderAllTrades();renderActivityFeed();
   renderStatements();updateAnalyticsCards();updateRiskMonitor();drawEquity(9999);drawMonthly();
@@ -1844,7 +1872,7 @@ function renderManualAccount(m){
   setT('lbl-capital','Invested');
   setT('sub-capital',[added?('Includes $'+Math.round(added).toLocaleString()+' added later'):'',withdrawn?('$'+Math.round(withdrawn).toLocaleString()+' withdrawn so far'):''].filter(Boolean).join(' · '));
   setT('lbl-winrate','Positive months');
-  setT('s-winrate-sub',monthlyData.length?(upMonths+' of '+monthlyData.length+' months'+(hasModel?', incl. modeled':'')):'No updates yet');
+  setT('s-winrate-sub',counted.length?(upMonths+' of the last '+counted.length+' months'):'No updates yet');
   document.getElementById('dashboard-screen').classList.toggle('pd-modeled',hasModel);
   setT('monthly-note','Change in balance each month, not counting money added or withdrawn.');
   setT('activity-title','Monthly updates');
