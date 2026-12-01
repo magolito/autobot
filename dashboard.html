@@ -1012,7 +1012,11 @@ function showDashboard(u){
   } else if(a){
     fetchHyperliquidData(a); startAutoRefresh(a);
   } else {
-    showSyncIndicator('⚠ No wallet connected — click &ldquo;Connect Wallet&rdquo;','var(--gold)',6000);
+    // Account exists but the team has not added its figures yet: say so instead of "Connecting…" forever.
+    var _lt=document.getElementById('main-live-text'),_ld=document.getElementById('main-live-dot');
+    if(_lt)_lt.textContent='Being set up';if(_ld)_ld.classList.add('pd-dot-updated');
+    var _es=document.getElementById('equity-svg');
+    if(_es)_es.innerHTML='<text x="50%" y="46%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="14" fill="#b5b2aa">Your account is being set up.</text><text x="50%" y="58%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="12" fill="#7f7d76">Your figures will appear here as soon as our team adds them.</text>';
   }
 }
 function togglePw(i,b){var el=document.getElementById(i);el.type=el.type==='password'?'text':'password';b.textContent=el.type==='password'?'👁':'🙈';}
