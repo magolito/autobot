@@ -360,7 +360,7 @@ nav.pd-nav{position:static!important;width:auto!important;background:none!import
     </a>
     <div class="nav-links">
       <a href="/results">Client results</a>
-      <a href="/compare">Compare</a>
+      <a href="/plans">Plans</a>
       <a href="dashboard.html" class="active">Client portal</a>
     </div>
   </div>
@@ -1386,183 +1386,14 @@ function renderManualAccount(m){
   if(dot){dot.classList.add('pd-dot-updated');}
 }
 
-// ---------- Bybit data (client-side signing) ----------
-// Bybit's api.bybit.com (and api.bytick.com) are geo-blocked against US traffic,
-// so we can't call them from Netlify's us-east-1 Lambda functions. Instead:
-//   1) Ask get-bybit-creds for THIS logged-in user's own API keys
-//      (server verifies the Clerk session before handing them over).
-//   2) Sign + call Bybit directly from the user's browser, whose IP is wherever
-//      the Bybit client actually sits (not geo-blocked since they use Bybit).
-// The data is then normalized into the SAME {state, fills} shape fetchHyperliquidData
-// produced, so the render pipeline runs unchanged.
-
-// HMAC-SHA256 → hex, via the browser's Web Crypto API.
-async function _hmacSha256Hex(secret, msg){
-  var enc=new TextEncoder();
-  var key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  var sig=await crypto.subtle.sign('HMAC',key,enc.encode(msg));
-  var arr=new Uint8Array(sig),hex='';
-  for(var i=0;i<arr.length;i++){hex+=('0'+arr[i].toString(16)).slice(-2);}
-  return hex;
-}
-
-// Signed Bybit V5 GET — executed from the user's browser directly.
-async function _bybitGetClient(path, params, apiKey, apiSecret){
-  var keys=Object.keys(params||{}).sort();
-  var qs=keys.map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(params[k]);}).join('&');
-  var ts=Date.now().toString(), recv='5000';
-  var sig=await _hmacSha256Hex(apiSecret, ts+apiKey+recv+qs);
-  var url='https://api.bybit.com'+path+(qs?('?'+qs):'');
-  var r=await fetch(url,{method:'GET',headers:{
-    'X-BAPI-API-KEY':apiKey,
-    'X-BAPI-SIGN':sig,
-    'X-BAPI-TIMESTAMP':ts,
-    'X-BAPI-RECV-WINDOW':recv,
-    'X-BAPI-SIGN-TYPE':'2'
-  }});
-  var txt=await r.text();
-  try{return JSON.parse(txt);}
-  catch(e){throw new Error('Bybit '+path+' returned non-JSON (HTTP '+r.status+'): '+txt.slice(0,160));}
-}
-
-function _bybitStripQuote(s){return String(s||'').replace(/(USDT|USDC|USD|PERP)$/i,'')||s;}
-
-// Map Bybit position list → HL-style assetPositions.
-function _bybitMapPositions(list){
-  return (list||[])
-    .filter(function(p){return parseFloat(p.size||0)>0;})
-    .map(function(p){
-      var size=parseFloat(p.size||0),isLong=(p.side||'').toLowerCase()==='buy';
-      var szi=isLong?size:-size,lev=parseFloat(p.leverage||0)||0;
-      return{position:{
-        coin:_bybitStripQuote(p.symbol),
-        szi:szi.toString(),
-        entryPx:String(p.avgPrice||p.entryPrice||0),
-        unrealizedPnl:String(p.unrealisedPnl||0),
-        positionValue:String(p.positionValue||0),
-        leverage:{value:lev,type:(p.tradeMode===1?'isolated':'cross')}
-      }};
-    });
-}
-
-// Map Bybit closed-pnl history → HL-style fills (each closed trade = one row).
-function _bybitMapFills(list){
-  return (list||[]).map(function(r){
-    var closeSide=(r.side||'').toLowerCase(),wasLong=closeSide==='sell';
-    return{
-      closedPnl:parseFloat(r.closedPnl||0),
-      dir:wasLong?'Close Long':'Close Short',
-      side:wasLong?'A':'B',
-      px:parseFloat(r.avgExitPrice||r.orderPrice||0),
-      sz:parseFloat(r.qty||r.closedSize||0),
-      time:parseInt(r.updatedTime||r.createdTime||0,10),
-      coin:_bybitStripQuote(r.symbol)
-    };
-  });
-}
-
-// Cached creds so we don't re-hit get-bybit-creds on every 60s refresh.
-var _abBybitCreds=null;
-
-function fetchBybitData(userId){
-  if(!userId){showSyncIndicator('⚠ Bybit: missing user id','var(--gold)',4000);return;}
-  var ind=showSyncIndicator('<div style="width:12px;height:12px;border:2px solid rgba(74,222,128,.2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;"></div> syncing Bybit…','var(--green)',0);
-
-  // Step 1: get our own keys (once per page load, via verified Clerk session).
-  var credsPromise = _abBybitCreds
-    ? Promise.resolve(_abBybitCreds)
-    : fetch('/.netlify/functions/get-bybit-creds',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({session_id:(window.Clerk&&Clerk.session&&Clerk.session.id)||''})
-      }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.error?j.error:('creds HTTP '+r.status));_abBybitCreds=j;return j;});});
-
-  credsPromise
-    .then(function(creds){
-      // Step 2: sign + call Bybit directly from this browser.
-      return Promise.all([
-        _bybitGetClient('/v5/account/wallet-balance', {accountType:'UNIFIED'}, creds.api_key, creds.api_secret),
-        _bybitGetClient('/v5/position/list',         {category:'linear',settleCoin:'USDT'}, creds.api_key, creds.api_secret),
-        _bybitGetClient('/v5/position/closed-pnl',   {category:'linear',limit:'100'}, creds.api_key, creds.api_secret)
-      ]);
-    })
-    .then(function(results){
-      var walletResp=results[0]||{},positionResp=results[1]||{},closedResp=results[2]||{};
-      var firstErr=[walletResp,positionResp,closedResp].find(function(x){return x&&x.retCode!==0;});
-      if(firstErr)throw new Error('Bybit: '+(firstErr.retMsg||'unknown')+' (code '+firstErr.retCode+')');
-
-      var walletList=(walletResp.result&&walletResp.result.list)||[];
-      var unified=walletList.find(function(w){return(w.accountType||'').toUpperCase()==='UNIFIED';})||walletList[0]||{};
-      var totalEquity=parseFloat(unified.totalEquity||0);
-      var state={
-        marginSummary:{
-          accountValue:totalEquity.toString(),
-          totalRawUsd:totalEquity.toString(),
-          totalNtlPos:unified.totalPerpValue||'0',
-          totalMarginUsed:unified.totalInitialMargin||'0'
-        },
-        assetPositions:_bybitMapPositions((positionResp.result&&positionResp.result.list)||[]),
-        withdrawable:(parseFloat(unified.totalAvailableBalance||0)).toString()
-      };
-      var fills=_bybitMapFills((closedResp.result&&closedResp.result.list)||[]);
-      return {state:state,fills:fills};
-    })
-    .then(function(res){
-      if(res&&res.error)throw new Error(res.error);
-      var st=res.state||{},fills=res.fills||[];
-      if(st.marginSummary){var eq=parseFloat(st.marginSummary.accountValue);if(eq>0)PORTFOLIO_VALUE=Math.round(eq*100)/100;}
-      positions=(st.assetPositions||[]).filter(function(p){return parseFloat(p.position&&p.position.szi)!==0;}).map(function(p){
-        var pos=p.position,size=parseFloat(pos.szi),side=size>0?'LONG':'SHORT';
-        var entryPx=parseFloat(pos.entryPx||0),upnl=parseFloat(pos.unrealizedPnl||0);
-        var notional=Math.abs(parseFloat(pos.positionValue||0));
-        var upct=notional>0?Math.round((upnl/notional)*10000)/100:0;
-        var lev=pos.leverage?(parseFloat(pos.leverage.value)||0):0;
-        return{pair:pos.coin+'/USDT',side:side,exchange:'Bybit',size:'$'+Math.round(notional).toLocaleString(),entry:'$'+entryPx.toLocaleString(undefined,{maximumFractionDigits:entryPx<10?4:2}),upnl:Math.round(upnl*100)/100,upct:upct,notional:notional,leverage:lev};
-      });
-      OPEN_POSITIONS=positions.length;
-      trades=_deriveTradesFromFills(fills).map(function(t){return Object.assign({},t,{pair:t.pair.replace('/USDC','/USDT')});});
-      WIN_RATE=trades.length?Math.round((trades.filter(function(t){return t.pnl>0;}).length/trades.length)*100):0;
-      if(INITIAL_CAPITAL<=0 && PORTFOLIO_VALUE>0){
-        var realized=trades.reduce(function(s,t){return s+t.pnl;},0);
-        var unreal=positions.reduce(function(s,p){return s+(parseFloat(p.upnl)||0);},0);
-        var derived=PORTFOLIO_VALUE-realized-unreal;
-        if(derived>0) INITIAL_CAPITAL=Math.round(derived*100)/100;
-      }
-      _buildMonthlyAndStatements();
-      _buildEquitySeriesFromFills(fills,PORTFOLIO_VALUE);
-      buildActivityFromFills(fills);
-      renderAllCounters();
-      renderPositions();
-      renderRecentTrades();
-      renderAllTrades();
-      renderActivityFeed();
-      renderStatements();
-      updateAnalyticsCards();
-      updateRiskMonitor();
-      drawEquity(9999);
-      drawMonthly();
-      var lt=document.getElementById('main-live-text'); if(lt) lt.textContent='Live';var ldt=document.getElementById('main-live-dot');if(ldt)ldt.classList.add('pd-dot-live');
-      if(ind&&ind.parentNode)ind.parentNode.removeChild(ind);
-      showSyncIndicator('✅ Bybit synced','var(--green)',3000);
-    })
-    .catch(function(err){
-      console.error('Bybit fetch error:',err);
-      if(ind&&ind.parentNode)ind.parentNode.removeChild(ind);
-      var lt=document.getElementById('main-live-text'); if(lt) lt.textContent='Offline';
-      showSyncIndicator('⚠ Bybit sync failed: '+(err&&err.message?err.message:'unknown'),'var(--gold)',6000);
-    });
-}
-
-// Periodic refresh so "live" numbers stay current on any device.
-// If bybitUserId is provided, refreshes via fetchBybitData; otherwise refreshes HL by address.
+// Periodic refresh so "live" numbers stay current on any device (Hyperliquid accounts).
 var _abRefreshTimer=null;
-function startAutoRefresh(addr, bybitUserId){
+function startAutoRefresh(addr){
   if(_abRefreshTimer)clearInterval(_abRefreshTimer);
-  if(!addr && !bybitUserId)return;
+  if(!addr)return;
   _abRefreshTimer=setInterval(function(){
     if(!(window.Clerk&&Clerk.user)){clearInterval(_abRefreshTimer);return;}
-    if(bybitUserId){fetchBybitData(bybitUserId);}
-    else{fetchHyperliquidData(addr);}
+    fetchHyperliquidData(addr);
   },60*1000);
 }
 function stopAutoRefresh(){if(_abRefreshTimer){clearInterval(_abRefreshTimer);_abRefreshTimer=null;}}

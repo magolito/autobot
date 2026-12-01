@@ -1,34 +1,33 @@
+// Read-only proxy to Hyperliquid's public info API (account state + fills for one wallet).
+// The data is public on-chain, so this needs no secrets; it only accepts a well-formed wallet address.
+var HL_INFO = 'https://api.hyperliquid.xyz/info';
+var ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+var JSON_HEADERS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
+
+function reply(statusCode, obj) { return { statusCode: statusCode, headers: JSON_HEADERS, body: JSON.stringify(obj) }; }
+
+async function info(payload) {
+  var r = await fetch(HL_INFO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  if (!r.ok) throw new Error('Hyperliquid ' + payload.type + ' failed (' + r.status + ')');
+  return r.json();
+}
+
 exports.handler = async function(event) {
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: 'Method not allowed' };
-  }
+  if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method not allowed' };
+
+  var address;
+  try { address = String(JSON.parse(event.body || '{}').address || '').trim(); }
+  catch (e) { return reply(400, { error: 'Bad request body' }); }
+  if (!ADDRESS_RE.test(address)) return reply(400, { error: 'Missing or invalid address' });
 
   try {
-    var body = JSON.parse(event.body);
-    var address = body.address;
-    if (!address) return { statusCode: 400, body: JSON.stringify({ error: 'Missing address' }) };
-
-    var base = 'https://api.hyperliquid.xyz/info';
-    var headers = { 'Content-Type': 'application/json' };
-
-    var [stateRes, fillsRes] = await Promise.all([
-      fetch(base, { method: 'POST', headers, body: JSON.stringify({ type: 'clearinghouseState', user: address }) }),
-      fetch(base, { method: 'POST', headers, body: JSON.stringify({ type: 'userFills', user: address }) })
+    var results = await Promise.all([
+      info({ type: 'clearinghouseState', user: address }),
+      info({ type: 'userFills', user: address })
     ]);
-
-    var state = await stateRes.json();
-    var fills = await fillsRes.json();
-
-    return {
-      statusCode: 200,
-      headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ state, fills })
-    };
-  } catch(e) {
-    return {
-      statusCode: 500,
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ error: e.message })
-    };
+    return reply(200, { state: results[0], fills: results[1] });
+  } catch (e) {
+    console.error('hl-proxy:', e);
+    return reply(502, { error: 'Could not load Hyperliquid data' });
   }
 };

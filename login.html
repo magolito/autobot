@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AutoBot – Sign In</title>
+<script src="i18n.js"></script>
 <script async crossorigin="anonymous"
   data-clerk-publishable-key="pk_live_Y2xlcmsuYXV0b2JvdC50cmFkaW5nJA"
   src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.40.0/dist/clerk.browser.js"
@@ -43,23 +44,6 @@
   @media(min-width:769px) {
     body { padding: 80px 20px; }
     .wrap { margin: 60px auto; }
-  }
-  #deploy-marker-login {
-    display: block;
-    max-width: 400px;
-    margin: 0 auto 18px auto;
-    padding: 10px 14px;
-    background: #4ade80;
-    color: #0b0b09;
-    border-radius: 8px;
-    font-family: sans-serif;
-    font-weight: 700;
-    font-size: 0.85em;
-    text-align: center;
-    letter-spacing: 0.3px;
-  }
-  @media(min-width:769px) {
-    #deploy-marker-login { display: none; }
   }
   .brand {
     text-align: center;
@@ -183,7 +167,6 @@
 
 /* ── AutoBot Pro client portal (cream) ── */
 html,body{background:#f2f1ed!important;color:#0e0e0c!important;font-family:'DM Sans',sans-serif;}
-#deploy-marker-login{display:none!important;}
 h1,h2,h3{font-family:'Playfair Display',serif!important;font-weight:400!important;letter-spacing:-0.015em!important;color:#0e0e0c!important;}
 .pro-mark{display:inline-flex;align-items:center;gap:10px;font-weight:500;color:#0e0e0c!important;}
 .pro-dot{width:6px;height:6px;border-radius:50%;background:#0e0e0c!important;display:inline-block;}
@@ -205,8 +188,6 @@ h1,h2,h3{font-family:'Playfair Display',serif!important;font-weight:400!importan
 <body>
 
 <div class="wrap">
-  <!-- DEPLOY MARKER — if you see this green banner, new code IS live. -->
-  <div id="deploy-marker-login">✅ LOGIN-FIX v5 · 2026-04-17</div>
   <div class="brand">
     <div class="brand-name" style="display:flex;justify-content:center"><span class="pro-mark" style="font-size:22px"><span class="pro-dot"></span>AutoBot</span></div>
   </div>
@@ -280,6 +261,7 @@ h1,h2,h3{font-family:'Playfair Display',serif!important;font-weight:400!importan
       <div class="footer-note"><span id="back-to-login" style="cursor:pointer;color:#75736d">← Back to sign in</span></div>
     </div>
   </div>
+  <div class="footer-note"><a href="?lang=es" data-lang-switch="long" hreflang="es" lang="es">Español</a></div>
 </div>
 
 <script>

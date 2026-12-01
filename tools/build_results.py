@@ -12,12 +12,10 @@ TPL = ROOT / 'tools' / 'templates'
 s=(TPL / 'base.html').read_text(encoding='utf-8')
 I=s.index
 head = s[:I('<style>')+len('<style>')]
-css = s[I('<style>')+len('<style>'):I('/* STORY GRID */')] + s[I('/* DISCLAIMER */'):I('/* ── KEVIN HARSH CARD')] + s[I('.fade-up {'):I('</style>')]
-css = '\n'.join(l for l in css.split('\n') if not re.search(r'\.(story|stories|brand-|modal)', l))
-css = css.replace('.page-consent','.page-consent-unused')
+css = s[I('<style>')+len('<style>'):I('</style>')]
 css += (TPL / 'results.css').read_text(encoding='utf-8')
-nav = s[I('<nav>'):I('<div class="page-header')].replace('class="nav-link">Client results','class="nav-link active">Client results',1)
-tail = s[I('<div class="disclaimer'):I('<script>')]
+nav = s[I('<nav>'):I('<!-- @main -->')].replace('class="nav-link">Client results','class="nav-link active">Client results',1)
+tail = s[I('<!-- @notes -->'):I('<script>')]
 menu_js = s[s.rindex('<script>'):]
 
 _data = json.load(open(ROOT / 'data' / 'clients.json', encoding='utf-8'))
@@ -33,6 +31,10 @@ max_mult=max(c['mult'] for c in C)
 EXCH=['Bybit','Hyperliquid','Binance']
 for c in C: c['exs']=[x for x in EXCH if x in c['ex']]
 quoted=[c for c in C if c['quote']]
+WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
+def word(n): return WORDS[n] if n < len(WORDS) else str(n)
+N_ALL=len(C); N_FOUNDER=sum(1 for c in C if c.get('founder')); N_CLIENTS=N_ALL-N_FOUNDER
+ALL_LABEL='All %s accounts' % word(N_ALL)
 e=html.escape
 rows=[]
 for c in sorted(C,key=lambda c:-c['gain']):
@@ -102,7 +104,7 @@ main=f'''<header class="page-header rx-hero">
 {chr(10).join(rows)}
   </div>
   <div class="ledger-total">
-    <span class="row-name" id="total-label">All eight accounts</span>
+    <span class="row-name" id="total-label">{ALL_LABEL}</span>
     <span class="num n-start">{money(tot_s)}</span>
     <span class="num n-end" data-from="{k(tot_s)}">{money(tot_e)}</span>
     <span class="num gain">+{tot_g}%</span>
@@ -266,7 +268,7 @@ onView(document.querySelectorAll('.row'), r => {
 (function(){
   const btns = document.querySelectorAll('.rx-filter button'), rows = [...document.querySelectorAll('.row')];
   const fig = document.getElementById('slope'), total = document.querySelector('.ledger-total');
-  const words = ['','one','two','three','four','five','six','seven','eight'];
+  const words = @@WORDS@@;
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b)); const ex = b.dataset.ex;
     const pick = rows.filter(r => ex === 'all' || r.dataset.ex.split(' ').includes(ex));
@@ -276,7 +278,7 @@ onView(document.querySelectorAll('.row'), r => {
     document.querySelectorAll('.slope-client').forEach(g => g.classList.toggle('is-kept', ids.includes(g.dataset.id)));
     const sel = CLIENTS.filter(c => ids.includes(c.id)), s = sel.reduce((a,c) => a + c.start, 0), e = sel.reduce((a,c) => a + c.end, 0);
     const lbl = document.getElementById('total-label');
-    lbl.textContent = ex === 'all' ? 'All eight accounts' : (sel.length === 1 ? 'One account' : 'These ' + words[sel.length] + ' accounts');
+    lbl.textContent = ex === 'all' ? '@@ALLLABEL@@' : (sel.length === 1 ? 'One account' : 'These ' + (words[sel.length] || sel.length) + ' accounts');
     total.querySelector('.n-start').textContent = fmt.usd(s);
     total.querySelector('.n-end').textContent = fmt.usd(e);
     countUp(total.querySelector('.gain'), (e / s - 1) * 100, fmt.pct, 700);
@@ -306,11 +308,9 @@ const observer = new IntersectionObserver(entries => entries.forEach(e => { if (
 document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
 </script>
 ''' % chart_data
-head = head.replace('Real, verified AutoBot client results — live account screenshots and returns from real Bybit, Hyperliquid, and Binance accounts.', 'AutoBot client results: what seven clients and our founder invested, and what their accounts held in @@ASOF@@, shared with their consent.')
+head = head.replace('Real, verified AutoBot client results — live account screenshots and returns from real Bybit, Hyperliquid, and Binance accounts.', 'AutoBot client results: what @@WHO@@ invested, and what their accounts held in @@ASOF@@, shared with their consent.')
 head = head.replace('Real, verified client results from real exchange accounts.', 'What AutoBot clients invested, and what their accounts held in @@ASOF@@. Shared with their consent.')
-tail = tail.replace('All results shown are from real AutoBot users sourced from verified client dashboards.', 'Results are from real AutoBot clients and our founder’s own account. Figures are provided by each client and shown with their consent.')
-import re as _re
-tail = _re.sub(r'<div class="disclaimer[^"]*">.*?</div>\s*', '''<section class="notes" aria-labelledby="notes-h">
+tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
   <ol>
     <li>Figures are as of @@ASOFLONG@@, provided by each client and shown with their consent. The founder's account is included and labelled.</li>
@@ -320,9 +320,11 @@ tail = _re.sub(r'<div class="disclaimer[^"]*">.*?</div>\s*', '''<section class="
   </ol>
 </section>
 
-''', tail, count=1, flags=_re.S)
+''', 1)
 out = head + css + '\n</style>\n</head>\n<body>\n\n' + nav + main + tail + dialog + js + menu_js
 out = out.replace('@@MOTION@@', (TPL / 'motion.js').read_text(encoding='utf-8'))
+who = '%s client%s' % (word(N_CLIENTS), '' if N_CLIENTS == 1 else 's') + (' and our founder' if N_FOUNDER else '')
+out = out.replace('@@WORDS@@', json.dumps(WORDS)).replace('@@ALLLABEL@@', ALL_LABEL).replace('@@WHO@@', who)
 out = out.replace('@@ASOF@@', ASOF).replace('@@ASOFLONG@@', ASOF_LONG)
 (ROOT / 'results.html').write_text(out, encoding='utf-8')
 print('written', len(out), 'bytes; totals', tot_s, tot_e, tot_g)
