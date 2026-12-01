@@ -18,6 +18,7 @@
 <meta name="twitter:title" content="AutoBot — Algorithmic Crypto Trading">
 <meta name="twitter:description" content="A proven strategy, running while you sleep. Fully automated crypto trading that never touches your funds.">
 <meta name="twitter:image" content="https://autobot.trading/og-image.jpg">
+<script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
@@ -748,6 +749,7 @@ footer{position:relative;}
     <a href="results.html" class="nav-link">Client results</a>
     <a href="plans.html" class="nav-link">Plans</a>
     <a href="login.html" class="nav-link">Client login</a>
+    <a href="?lang=es" class="nav-link" data-lang-switch hreflang="es" lang="es" aria-label="Ver en español">ES</a>
     <a href="#contact" class="nav-cta">Start Investing</a>
   </div>
   <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu">
@@ -759,6 +761,7 @@ footer{position:relative;}
   <a href="results.html" class="mobile-link">Client results</a>
   <a href="plans.html" class="mobile-link">Plans</a>
   <a href="login.html" class="mobile-link">Client login</a>
+  <a href="?lang=es" class="mobile-link" data-lang-switch="long" hreflang="es" lang="es">Español</a>
   <a href="#contact" class="mobile-link cta" onclick="closeMobileMenu()">Start Investing →</a>
 </div>
 
@@ -766,7 +769,7 @@ footer{position:relative;}
   <div class="hero-content">
     <h1 class="fade-up">A proven strategy,<br>running <em>while<br>you sleep.</em></h1>
     <div class="hero-row fade-up">
-      <p class="hero-sub">AutoBot connects to <strong>Bybit</strong> and <strong>Hyperliquid</strong> (plus <strong>Binance</strong> on Pro) through a secure API and runs our trading strategy in your account automatically — every minute of every day, without you having to touch a thing.</p>
+      <p class="hero-sub" data-i18n="hero-sub">AutoBot connects to <strong>Bybit</strong> and <strong>Hyperliquid</strong> (plus <strong>Binance</strong> on Pro) through a secure API and runs our trading strategy in your account automatically — every minute of every day, without you having to touch a thing.</p>
       <div class="hero-right">
         <a href="#contact" class="btn-primary">Start Investing →</a>
       </div>
@@ -887,13 +890,13 @@ footer{position:relative;}
       <div class="step-dots"></div>
       <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
       <h3>Choose your plan</h3>
-      <p>Pick <a href="plans.html" style="color:inherit">AutoBot or AutoBot Pro</a>. The strategy itself is already built and managed by us — you're just choosing which version runs it.</p>
+      <p data-i18n="step-plan">Pick <a href="plans.html" style="color:inherit">AutoBot or AutoBot Pro</a>. The strategy itself is already built and managed by us — you're just choosing which version runs it.</p>
     </div>
     <div class="step fade-up">
       <div class="step-dots"></div>
       <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 01-12 0V7z"/><path d="M12 17v4"/></svg></div>
       <h3>Connect your exchange</h3>
-      <p>Create or use your Bybit or Hyperliquid account (or Binance on Pro) and link it with API keys. Your funds stay in your own account — they never leave your wallet.</p>
+      <p>Create or use your Bybit or Hyperliquid account (or Binance on Pro) and link it with API keys. Your funds stay in your own exchange account — they never leave it.</p>
     </div>
     <div class="step fade-up">
       <div class="step-dots"></div>
@@ -903,7 +906,7 @@ footer{position:relative;}
     </div>
   </div>
   <div class="how-signup">
-    <div class="how-signup-text fade-up"><b>Don't have an exchange account yet?</b> Sign up below with our referral link — it's free and only takes a couple of minutes.</div>
+    <div class="how-signup-text fade-up" data-i18n="signup-text"><b>Don't have an exchange account yet?</b> Sign up below with our referral link — it's free and only takes a couple of minutes.</div>
     <div class="how-signup-links fade-up">
       <a href="https://www.bybit.com/sign-up?affiliate_id=146914&amp;group_id=1514661&amp;group_type=1&amp;ref_code=146914" class="how-signup-link" target="_blank" rel="sponsored noopener">Sign up on Bybit →</a>
       <a href="https://app.hyperliquid.xyz/join/231115" class="how-signup-link" target="_blank" rel="sponsored noopener">Sign up on Hyperliquid →</a>
@@ -953,7 +956,7 @@ footer{position:relative;}
       <canvas id="calc-canvas"></canvas>
     </div>
 
-    <div class="calc-disclaimer">Based on an illustrative fixed monthly rate, not a real trading result. Actual returns vary, compound irregularly, and are never guaranteed. See <a href="results.html">real verified client results →</a></div>
+    <div class="calc-disclaimer" data-i18n="calc-disclaimer">Based on an illustrative fixed monthly rate, not a real trading result. Actual returns vary, compound irregularly, and are never guaranteed. See <a href="results.html">real verified client results →</a></div>
   </div>
 </div>
 
@@ -966,6 +969,7 @@ footer{position:relative;}
     <div class="contact-form">
       <form name="lead" method="POST" action="/" data-netlify="true" netlify-honeypot="company" onsubmit="return handleSubmit(event)" style="display:contents">
       <input type="hidden" name="form-name" value="lead">
+      <input type="hidden" name="language" value="en">
       <p hidden><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="field-group">
         <div class="form-field"><label for="lead-first">First name *</label><input id="lead-first" name="first_name" type="text" placeholder="John" autocomplete="given-name" required></div>
@@ -973,7 +977,7 @@ footer{position:relative;}
       </div>
       <div class="form-field"><label for="lead-email">Email address *</label><input id="lead-email" name="email" type="email" placeholder="john@example.com" autocomplete="email" required></div>
       <div class="form-field"><label for="lead-phone">Phone number *</label><input id="lead-phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" autocomplete="tel" required></div>
-      <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option>Bybit</option><option>Hyperliquid</option><option>Binance</option><option>More than one</option><option>Neither — just getting started</option></select></div>
+      <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option value="Bybit">Bybit</option><option value="Hyperliquid">Hyperliquid</option><option value="Binance">Binance</option><option value="More than one">More than one</option><option value="Neither — just getting started">Neither — just getting started</option></select></div>
       <button type="submit" class="form-submit">Start Investing →</button>
       <p class="form-status" role="status" aria-live="polite" hidden style="font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.04em;line-height:1.6;color:rgba(255,255,255,0.6);margin:0"></p>
       </form>
@@ -989,7 +993,7 @@ footer{position:relative;}
       </div>
   <div class="faq-right">
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Is my capital safe? What if the bot makes a bad trade?<span class="faq-icon">+</span></div><div class="faq-a">AutoBot runs a rules-based strategy built and managed by our team — it doesn't improvise. You choose your risk level, and stop-losses, position size limits and drawdown limits are enforced automatically on every trade. The bot cannot access or withdraw your funds — it only places orders. Your capital stays on your exchange at all times.</div></div>
-    <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">What is the minimum capital required?<span class="faq-icon">+</span></div><div class="faq-a">There's no hard minimum set by AutoBot. In practice, most clients start with $5,000–$10,000 to allow meaningful position sizing. Our team will help you understand what makes sense for your specific strategy on the onboarding call.</div></div>
+    <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">What is the minimum capital required?<span class="faq-icon">+</span></div><div class="faq-a">There's no hard minimum set by AutoBot. In practice, most clients start with $5,000–$10,000 to allow meaningful position sizing. Our team will help you understand what makes sense for your situation on the onboarding call.</div></div>
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Can I pause or stop it at any time?<span class="faq-icon">+</span></div><div class="faq-a">Yes. You can pause, adjust, or stop at any time from your dashboard. You can also revoke API keys directly from your exchange — which instantly disconnects AutoBot from your account.</div></div>
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Do I need any technical knowledge?<span class="faq-icon">+</span></div><div class="faq-a">None. Our team handles the full setup on your onboarding call. No code, no configuration files, no technical background needed.</div></div>
   </div>

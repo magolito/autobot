@@ -820,55 +820,6 @@ function refreshAll() {
 }
 
 // ─── ADD CLIENT ───────────────────────────────────────────────────────────────
-function addClient() {
-  var name = document.getElementById('new-name').value.trim();
-  var email = document.getElementById('new-email').value.trim();
-  var wallet = document.getElementById('new-wallet').value.trim();
-  var capital = parseInt(document.getElementById('new-capital').value) || 10000;
-  var risk = parseInt(document.getElementById('new-risk').value) || 50;
-  var errEl = document.getElementById('add-error');
-  var succEl = document.getElementById('add-success');
-  errEl.style.display = 'none'; succEl.style.display = 'none';
-
-  if (!name) { errEl.textContent = 'Please enter a client name.'; errEl.style.display = 'block'; return; }
-  if (!wallet || !wallet.match(/^0x[0-9a-fA-F]{40}$/)) { errEl.textContent = 'Invalid wallet address — must be 0x + 40 hex characters.'; errEl.style.display = 'block'; return; }
-  if (_clients.find(function(c){ return c.hl_address && c.hl_address.toLowerCase() === wallet.toLowerCase(); })) {
-    errEl.textContent = 'This wallet address is already in your client list.'; errEl.style.display = 'block'; return;
-  }
-
-  var newClient = { name: name, email: email, hl_address: wallet, initial_capital: capital, risk_level: risk };
-  var updatedClients = _clients.concat([newClient]);
-
-  // Save to admin's Clerk publicMetadata (requires admin to have Clerk backend access)
-  // For now, save to unsafeMetadata as it's client-writable, and note the limitation
-  Clerk.user.update({ unsafeMetadata: Object.assign({}, Clerk.user.unsafeMetadata || {}, { clients: updatedClients }) })
-    .then(function() {
-      _clients = updatedClients;
-      succEl.style.display = 'block';
-      document.getElementById('new-name').value = '';
-      document.getElementById('new-email').value = '';
-      document.getElementById('new-wallet').value = '';
-      document.getElementById('new-capital').value = '';
-      document.getElementById('new-risk').value = '';
-      var newIndex = _clients.length - 1;
-      var tbody = document.getElementById('clients-tbody');
-      // Remove empty row if present
-      var emptyRow = tbody.querySelector('.empty-row');
-      if (emptyRow) emptyRow.remove();
-      var tr = document.createElement('tr');
-      tr.id = 'client-row-' + newIndex;
-      tr.innerHTML = '<td><div class="client-name">'+esc(newClient.name)+'</div><div class="client-email">'+esc(newClient.email||'')+'</div></td><td colspan="6"><div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.83em"><div style="width:10px;height:10px;border:2px solid rgba(31,111,74,.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div>Loading…</div></td><td></td></tr>';
-      tbody.appendChild(tr);
-      document.getElementById('client-count-label').textContent = _clients.length + ' client' + (_clients.length === 1 ? '' : 's');
-      document.getElementById('sum-clients').textContent = _clients.length;
-      fetchClientData(newClient, newIndex).then(function(r){ updateSummary(Object.values(_clientData)); });
-      setTimeout(function(){ succEl.style.display = 'none'; }, 4000);
-    })
-    .catch(function(e) {
-      errEl.textContent = 'Could not save: ' + (e.message || 'unknown error'); errEl.style.display = 'block';
-    });
-}
-
 // ─── MODAL ────────────────────────────────────────────────────────────────────
 function openModal(index) {
   var c = _clients[index];

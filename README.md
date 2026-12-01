@@ -20,7 +20,18 @@ Static site on Netlify, deployed automatically from `main`. No build step on Net
 2. Run `python3 tools/build_pages.py` (Python 3, standard library only).
 3. Commit `data/clients.json` and `results.html` together.
 
-Never hand-edit `results.html` or `plans.html`; the next rebuild overwrites them. Shared nav, CTA band and footer for both live in `tools/templates/base.html`; page styles in `tools/templates/results.css` and `plans.css`; shared animation helpers (count-up, dot field, reveals) in `tools/templates/motion.js`. Every animation has a reduced-motion fallback.
+Never hand-edit `results.html` or `plans.html`; the next rebuild overwrites them. Shared head, base styles, nav, CTA band and footer for both live in `tools/templates/base.html` (the builders slice it at the `<!-- @main -->` and `<!-- @notes -->` markers); page styles in `tools/templates/results.css` and `plans.css`; shared animation helpers (count-up, dot field, reveals) in `tools/templates/motion.js`. Every animation has a reduced-motion fallback.
+
+## Spanish / English
+
+English is the source text and stays in the HTML. `i18n.js` (loaded by the home, plans, results and login pages) swaps in Spanish when the visitor's language is Spanish.
+
+- Language is picked from `?lang=es|en`, then the visitor's saved choice, then the browser language, then English. The `EN / ES` link in the nav (any element with `data-lang-switch`) flips it.
+- To change or add a translation, edit the `ES` list in `i18n.js`; the key is the exact English text. Sentences with links or bold inside use `data-i18n="id"` on the element plus an entry in `ES_HTML`. Text with numbers or dates uses a rule in `RULES`.
+- Client quotes stay in the client's own words (anything inside `<blockquote>` or `data-no-i18n` is left alone).
+- After changing copy on any of those pages, run `node tools/check_i18n.js`; it lists English text with no Spanish yet.
+- The lead form sends a hidden `language` field (`en` / `es`) so you know which language to reply in.
+- Not translated yet: `dashboard.html` and `admin.html`.
 
 ## Client dashboard data
 
@@ -45,7 +56,7 @@ Never hand-edit `results.html` or `plans.html`; the next rebuild overwrites them
 
 ## Server functions (`netlify/functions`)
 
-All verify the caller's Clerk session on the server (`netlify/lib/auth.js`). Admin-only: `get-clients`, `update-client`.
+`get-clients`, `update-client`, `bybit-proxy` and `send-notification` verify the caller's Clerk session on the server (`netlify/lib/auth.js`). Admin-only: `get-clients`, `update-client`. `hl-proxy` is open: it only relays public Hyperliquid data for a wallet address.
 Required Netlify env var: `CLERK_SECRET_KEY`. Secrets are never committed.
 
 ## Design rules

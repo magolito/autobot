@@ -12,9 +12,8 @@ head=re.sub(r'(property="og:title" content=")[^"]*','\\1Plans — AutoBot',head)
 head=re.sub(r'(property="og:url" content=")[^"]*','\\1https://autobot.trading/plans',head)
 head=re.sub(r'(property="og:description" content=")[^"]*','\\1Two plans, one engine. Compare AutoBot and AutoBot Pro.',head)
 head=re.sub(r'(name="twitter:description" content=")[^"]*','\\1Two plans, one engine. Compare AutoBot and AutoBot Pro.',head)
-css=base[I('<style>')+len('<style>'):I('/* STORY GRID */')]+base[I('/* DISCLAIMER */'):I('/* ── KEVIN HARSH CARD')]+base[I('.fade-up {'):I('</style>')]
-css='\n'.join(l for l in css.split('\n') if not re.search(r'\.(story|stories|brand-|modal)',l))
-nav=base[I('<nav>'):I('<div class="page-header')]
+css=base[I('<style>')+len('<style>'):I('</style>')]
+nav=base[I('<nav>'):I('<!-- @main -->')]
 nav=nav.replace('class="nav-link active">Client results','class="nav-link">Client results').replace('<a href="plans.html" class="nav-link">Plans</a>','<a href="plans.html" class="nav-link active">Plans</a>')
 foot=base[I('<footer>'):I('<script>')]
 menu_js=base[base.rindex('<script>'):]
