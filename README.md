@@ -41,6 +41,17 @@ English is the source text and stays in the HTML. `i18n.js` (loaded by the home,
   - `manual_snapshots: [{date, balance, deposit}]` — one per month; `deposit` is money added (negative = withdrawn).
   - Invested = `initial_capital` + all deposits. Gain is measured against invested, so deposits never count as profit.
 
+## Exchange API keys and expiry reminders
+
+- **First login**: an account nobody has configured yet is asked to connect its exchange on the dashboard (Hyperliquid: wallet address + API wallet private key + expiry date; Bybit / Binance: API key + secret, expiry optional).
+- **Renewal**: the `API key` button on the dashboard opens the same form at any time.
+- **Where the key goes**: Clerk → the user → Metadata → **Private** (`pending_api_key`, `pending_api_secret`, …). It is never emailed and never sent back to a browser. The team gets an email with the last 4 characters. After updating the bot, open the client in the admin panel and click **Mark key as applied**; that deletes it from Clerk.
+- **Expiry date**: `publicMetadata.hl_api_key_expiry` (used for every exchange, despite the name). Set by the client's submission, or by the team in the admin panel.
+- **Countdown**: the dashboard shows a banner from 15 days before expiry. `key-expiry-reminders` runs daily (schedule in `netlify.toml`) and, at 15, 10, 5 and 1 days before, emails the client and sends the team one summary.
+- Rules for both live in `netlify/lib/keys.js`; email sending in `netlify/lib/email.js`.
+
+Netlify env vars: `RESEND_API_KEY` (required for any email), `NOTIFY_EMAIL` (team inbox, default `autobottradingai@gmail.com`), `NOTIFY_FROM` (sender on a domain verified in Resend, e.g. `AutoBot <notifications@autobot.trading>`). **Without `NOTIFY_FROM`, clients are not emailed** — only the team summary goes out, from Resend's test sender, which can deliver only to the Resend account owner.
+
 ## Adding a client
 
 1. Clerk dashboard → Users → Create user (name, email, password).
@@ -56,7 +67,7 @@ English is the source text and stays in the HTML. `i18n.js` (loaded by the home,
 
 ## Server functions (`netlify/functions`)
 
-`get-clients`, `update-client`, `bybit-proxy` and `send-notification` verify the caller's Clerk session on the server (`netlify/lib/auth.js`). Admin-only: `get-clients`, `update-client`. `hl-proxy` is open: it only relays public Hyperliquid data for a wallet address.
+`key-expiry-reminders` is a scheduled job with no public URL. `get-clients`, `update-client`, `bybit-proxy` and `send-notification` verify the caller's Clerk session on the server (`netlify/lib/auth.js`). Admin-only: `get-clients`, `update-client`. `hl-proxy` is open: it only relays public Hyperliquid data for a wallet address.
 Required Netlify env var: `CLERK_SECRET_KEY`. Secrets are never committed.
 
 ## Design rules

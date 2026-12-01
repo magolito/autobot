@@ -29,3 +29,7 @@
   to = "/plans"
   status = 301
   force = true
+
+# Daily API-key expiry reminders, 14:00 UTC (9am or 10am US Eastern)
+[functions."key-expiry-reminders"]
+  schedule = "0 14 * * *"

@@ -82,6 +82,7 @@ exports.handler = async function(event) {
       var meta       = user.public_metadata  || {};
       var unsafeMeta = user.unsafe_metadata  || {};
       var pending    = unsafeMeta.pending_risk_request || null;
+      var privateMeta = user.private_metadata || {};
 
       var lastSignIn = user.last_sign_in_at
         ? new Date(user.last_sign_in_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -111,7 +112,9 @@ exports.handler = async function(event) {
         last_sign_in:           lastSignIn,
         banned:                 user.banned || false,
         configured:             configured,
-        pending_risk_request:   pending
+        pending_risk_request:   pending,
+        // Only whether a new key is waiting and when it arrived — never the key itself.
+        pending_api_key_at:     privateMeta.pending_api_key ? (privateMeta.pending_api_key_submitted_at || true) : null
       };
     });
 
