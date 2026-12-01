@@ -1,6 +1,6 @@
 var auth = require('../lib/auth');
 
-var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot'];
+var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot', 'set_archived', 'set_modeled'];
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function money(v) { var n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
 
@@ -88,6 +88,10 @@ exports.handler = async function(event) {
       if (action === 'approve' && newRisk !== undefined) updatedPublic.risk_level = newRisk;
     }
     if (action === 'update_expiry') updatedPublic.hl_api_key_expiry = expiryDate;
+    // Archived accounts stay in Clerk but are left out of the admin list. Modeled path: the client's
+    // dashboard fills the months between reported balances from the reference curve, labelled as modeled.
+    if (action === 'set_archived') updatedPublic.archived = body.archived === true;
+    if (action === 'set_modeled') updatedPublic.modeled_path = body.modeled === true;
     if (action === 'set_manual_base') {
       updatedPublic.initial_capital = baseCap;
       updatedPublic.start_date = startDate;
@@ -119,6 +123,8 @@ exports.handler = async function(event) {
       initial_capital: updated.public_metadata.initial_capital,
       start_date: updated.public_metadata.start_date,
       manual_snapshots: updated.public_metadata.manual_snapshots || [],
+      archived: updated.public_metadata.archived === true,
+      modeled_path: updated.public_metadata.modeled_path === true,
       resolved_at: resolvedAt
     });
   } catch (e) {

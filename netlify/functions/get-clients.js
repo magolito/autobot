@@ -93,7 +93,7 @@ exports.handler = async function(event) {
       // (their keys live in privateMetadata, which this endpoint can't see, but
       // we trust the flag — admin.html will hit bybit-proxy which validates them).
       // Hyperliquid clients are configured when an hl_address is set.
-      var configured = exchange === 'bybit' ? true : !!meta.hl_address;
+      var configured = (exchange === 'bybit' || meta.data_mode === 'manual') ? true : !!meta.hl_address;
 
       return {
         id:                     user.id,
@@ -107,6 +107,8 @@ exports.handler = async function(event) {
         data_mode:              meta.data_mode       || (exchange === 'bybit' ? 'manual' : 'live'),
         start_date:             meta.start_date      || null,
         manual_snapshots:       Array.isArray(meta.manual_snapshots) ? meta.manual_snapshots : [],
+        archived:               meta.archived === true,
+        modeled_path:           meta.modeled_path === true,
         created_at:             user.created_at,
         last_sign_in_at:        user.last_sign_in_at,
         last_sign_in:           lastSignIn,
