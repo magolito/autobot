@@ -710,7 +710,7 @@ html.dk footer{margin-top:0;}
 
       <div class="pd-chart">
         <div class="pd-chart-top">
-          <span class="pd-label">Account value over time</span><span class="pd-tag pd-model-only" title="Months between reported balances follow AutoBot's overall monthly results. They are not this account's own statements.">Modeled path</span><span class="pd-read" id="eq-read"></span>
+          <span class="pd-label">Account value over time</span><span class="pd-tag pd-model-only" title="Only the start, withdrawals and reported balances are this account's own figures. The path between them is illustrative.">Illustrative path</span><span class="pd-read" id="eq-read"></span>
           <div class="time-pills"><button class="time-pill" onclick="setPeriod(30,this)">1M</button><button class="time-pill" onclick="setPeriod(90,this)">3M</button><button class="time-pill" onclick="setPeriod(365,this)">1Y</button><button class="time-pill active" onclick="setPeriod(9999,this)">All</button></div>
         </div>
         <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
@@ -757,7 +757,7 @@ html.dk footer{margin-top:0;}
       <div class="pd-stmt-total"><span>Total result <b id="stmt-total-pnl">—</b></span><span>Invested <b id="stmt-initial-capital">—</b></span></div>
     </section>
 
-    <p class="pd-fine"><span class="pd-model-only">Start, withdrawals and current balance are this account's reported figures; the months in between are modeled from AutoBot's overall performance. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
+    <p class="pd-fine"><span class="pd-model-only">Start, withdrawals and reported balances are this account's own figures. The path between them is illustrative: recent months follow AutoBot's own account, earlier periods replay its daily pattern. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
   </main>
 
   <!-- kept for the data code; not displayed -->
@@ -1124,7 +1124,7 @@ function drawEquity(days){
     q.pts.forEach(function(p,i){var k=Math.abs(p.x-fx);if(k<bd){bd=k;best=i;}});
     var p=q.pts[best],x=p.x/q.W*r.width,y=p.y/q.H*r.height;
     line.style.left=x+'px';dot.style.left=x+'px';dot.style.top=y+'px';line.style.opacity=dot.style.opacity=1;
-    read.textContent=q.d[best].d.toLocaleDateString('en-US',{month:'short',day:MANUAL_MODE?undefined:'numeric',year:'numeric'})+'  ·  $'+Math.round(q.d[best].v).toLocaleString()+(q.d[best].m?'  ·  modeled':'');
+    read.textContent=q.d[best].d.toLocaleDateString('en-US',{month:'short',day:(MANUAL_MODE&&q.d.length<40)?undefined:'numeric',year:'numeric'})+'  ·  $'+Math.round(q.d[best].v).toLocaleString()+(q.d[best].i?'  ·  illustrative':q.d[best].m?'  ·  modeled':'');
   });
   plot.addEventListener('mouseleave',hide);
 })();
@@ -1411,7 +1411,7 @@ function computeDrawdown(){
   // Using ALL_EQUITY (running equity curve) to get current and max drawdown.
   if(!ALL_EQUITY||ALL_EQUITY.length<2)return{cur:0,max:0};
   var peak=-Infinity,maxDd=0,curDd=0;
-  ALL_EQUITY.forEach(function(p){var v=(p.adj!=null?p.adj:p.v);if(v>peak)peak=v;var dd=peak>0?(v-peak)/peak*100:0;if(dd<maxDd)maxDd=dd;curDd=dd;});
+  ALL_EQUITY.forEach(function(p){if(p.i)return;var v=(p.adj!=null?p.adj:p.v);if(v>peak)peak=v;var dd=peak>0?(v-peak)/peak*100:0;if(dd<maxDd)maxDd=dd;curDd=dd;});
   return{cur:Math.round(curDd*10)/10,max:Math.round(maxDd*10)/10};
 }
 function computeSharpe(){
@@ -1712,29 +1712,65 @@ function _manualSnapshots(m){
     .sort(function(a,b){return a.date-b.date;});
 }
 function _manualMsg(text){return '<div style="padding:44px 20px;text-align:center;color:var(--muted);font-size:0.86em;line-height:1.6;max-width:440px;margin:0 auto;">'+text+'</div>';}
-// Reference curve: the founder account's month-end balances (estimated from its exchange chart).
-// Used only as a shape: for accounts with "modeled path" on, the months between two reported balances
-// follow these month-to-month changes. Add a line here each month to extend it.
-var AB_REFERENCE=[['2026-06-30',300000],['2026-07-31',313000],['2026-08-31',343000],['2026-09-30',365000],['2026-10-31',324000],['2026-12-01',329000]];
+// Reference curve: the founder account, one value per day, traced from its exchange chart
+// (2026-06-04 onward; the last entry is the balance on the day after the chart ends).
+// It is used only as a shape for accounts with "modeled path" on. Append a value per day to extend it.
+var AB_REF_START='2026-06-04', AB_REF=[290900,291100,291500,291600,292100,293600,293600,293600,293600,293200,296100,300200,303100,304100,305400,308800,312500,311100,308600,307700,307300,306800,306300,303800,301000,299900,300500,299400,298300,297100,295800,294500,293100,292200,292200,290900,288900,288300,288000,287600,287300,287000,286700,286400,286100,285700,285400,285400,285400,286000,288000,291900,297000,299200,304200,308800,312700,311500,309100,307900,308300,307600,305900,304200,302500,303700,303200,302200,301100,300000,299300,299300,298600,298400,299700,304100,310600,317500,318800,323700,329400,330900,329700,331100,331100,338300,346800,342700,342000,342700,346800,353600,347000,342000,341600,336800,332700,334300,335400,331000,327100,326000,323500,322400,317200,314000,317800,320300,322200,320600,327600,335200,334100,340400,345000,349500,349200,355100,365100,361800,363800,368300,358100,356400,354300,350900,348600,352600,356300,353200,343600,338000,327200,325000,334500,341300,340100,338000,338200,339700,346200,348200,347100,346800,350600,347000,337200,329300,324300,327800,333100,331100,330800,331000,327700,327900,331200,333800,334000,337900,340000,335200,333300,331500,326200,318900,316000,320300,322900,321300,318800,320900,328800,338600,339300,341000,346100,351800,359100,362400,329100];
+var _DAY=864e5;
+function _refT0(){return new Date(AB_REF_START+'T12:00:00').getTime();}
 function _refIndex(d){
-  var R=AB_REFERENCE.map(function(x){return{t:new Date(x[0]+'T12:00:00').getTime(),v:x[1]};}),t=d.getTime();
-  if(t<R[0].t-864e5||t>R[R.length-1].t+864e5*3)return null;
-  for(var i=1;i<R.length;i++){if(t<=R[i].t){var f=Math.max(0,(t-R[i-1].t)/(R[i].t-R[i-1].t));return R[i-1].v+f*(R[i].v-R[i-1].v);}}
-  return R[R.length-1].v;
+  var k=(d.getTime()-_refT0())/_DAY;
+  if(k<-0.5||k>AB_REF.length-1+3)return null;
+  k=Math.max(0,Math.min(AB_REF.length-1,k));var i=Math.floor(k),f=k-i;
+  return AB_REF[i]+(i+1<AB_REF.length?f*(AB_REF[i+1]-AB_REF[i]):0);
 }
-// Returns the reported snapshots plus modeled month-ends before each reported one (marked modeled:true).
+// Modeled month-ends (for the monthly bars): inside the reference window, before each reported balance.
 function _withModeled(snaps,start){
-  var out=snaps.slice(),prevT=start.getTime();
+  var out=snaps.slice(),prevT=start.getTime(),t0=_refT0();
   snaps.forEach(function(nx){
     var iN=_refIndex(nx.date);
-    if(iN){AB_REFERENCE.forEach(function(r){
-      var d=new Date(r[0]+'T12:00:00'),t=d.getTime();
-      if(t<=prevT+864e5*20||t>=nx.date.getTime()-864e5*20)return;      // only months clearly between two reported points
-      out.push({key:r[0],date:d,balance:Math.round((nx.balance-nx.deposit)*r[1]/iN),deposit:0,modeled:true});
-    });}
+    if(iN){for(var mo=5;mo<600;mo++){                       // month-ends from June 2026
+      var d=new Date(2026,mo+1,0,12),t=d.getTime(); if(t>=nx.date.getTime()-_DAY*20)break;
+      if(t>prevT+_DAY*20&&t>=t0){var key=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+        out.push({key:key,date:d,balance:Math.round((nx.balance-nx.deposit)*_refIndex(d)/iN),deposit:0,modeled:true});}
+    }}
     prevT=nx.date.getTime();
   });
   return out.sort(function(a,b){return a.date-b.date;});
+}
+// Chart path for a modeled account. Between two known points (the start or a reported balance):
+//  - days inside the reference window follow the reference curve, scaled to end on the reported balance (m:true);
+//  - days before it have no data at all, so the path is illustrative (i:true): the reference's own daily
+//    changes replayed in shuffled 15-day blocks, bent so it starts and ends exactly on the known figures.
+function _modeledPath(base,start,realSnaps,seedStr){
+  var t0=_refT0(),pts=[{v:base,adj:base,d:start}],cum=0;
+  var seed=7;String(seedStr||'x').split('').forEach(function(c){seed=(seed*31+c.charCodeAt(0))>>>0;});
+  var rnd=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  var lr=[];for(var i=1;i<AB_REF.length-1;i++)lr.push(Math.log(AB_REF[i]/AB_REF[i-1]));
+  var prevV=base,prevT=start.getTime();
+  realSnaps.forEach(function(nx){
+    var endT=nx.date.getTime(),gross=nx.balance-nx.deposit,iN=_refIndex(nx.date);
+    var inRef=iN&&prevT>=t0-_DAY;                                        // the whole gap sits inside the reference window
+    var splitT=iN?Math.max(prevT,Math.min(endT,t0)):endT;                 // before splitT: illustrative; after: reference
+    var splitV=inRef?prevV:(iN?gross*_refIndex(new Date(splitT))/iN:gross);
+    var n=Math.round((splitT-prevT)/_DAY);
+    if(n>2){
+      var w=[0],k=0;while(w.length<=n){var bs=Math.floor(rnd()*(lr.length-15));for(var j=0;j<15&&w.length<=n;j++){k+=lr[bs+j];w.push(k);}}
+      var drift=w[n]/n,g=Math.log(splitV/prevV)/n;
+      for(var q=2;q<n;q+=2){var v=prevV*Math.exp(g*q+(w[q]-drift*q));pts.push({v:v,adj:v-cum,d:new Date(prevT+q*_DAY),i:true});}
+    }
+    if(iN&&endT>splitT){
+      var s0=gross*_refIndex(new Date(splitT))/iN;
+      for(var t=splitT+_DAY;t<endT-_DAY/2;t+=_DAY){
+        var f=(t-splitT)/(endT-splitT),vv=gross*_refIndex(new Date(t))/iN;
+        if(inRef)vv=vv*(1+(prevV/s0-1)*(1-f));                           // the reported start of the gap wins
+        pts.push({v:vv,adj:vv-cum,d:new Date(t),m:true});
+      }
+    }
+    cum+=nx.deposit;pts.push({v:nx.balance,adj:nx.balance-cum,d:nx.date});
+    prevV=nx.balance;prevT=endT;
+  });
+  return pts;
 }
 function renderManualAccount(m){
   MANUAL_MODE=true;
@@ -1749,8 +1785,9 @@ function renderManualAccount(m){
   INITIAL_CAPITAL=base+added;                       // total money put in
   MANUAL_WITHDRAWN=withdrawn;
   PORTFOLIO_VALUE=snaps.length?snaps[snaps.length-1].balance:base;
+  if(m.modeled_path&&base>0&&realSnaps.length){ALL_EQUITY=_modeledPath(base,start,realSnaps,(window._autobotUserKey||'')+m.start_date);hasModel=true;}else{
   var cum=0;   // adj = balance with deposits taken out and withdrawals put back, so drawdown measures performance only
-  ALL_EQUITY=(base>0?[{v:base,adj:base,d:start}]:[]).concat(snaps.map(function(x){cum+=x.deposit;return{v:x.balance,adj:x.balance-cum,d:x.date,m:!!x.modeled};}));
+  ALL_EQUITY=(base>0?[{v:base,adj:base,d:start}]:[]).concat(snaps.map(function(x){cum+=x.deposit;return{v:x.balance,adj:x.balance-cum,d:x.date,m:!!x.modeled};}));}
   // Each month's result = change in balance, not counting money added or withdrawn.
   // A gap longer than ~6 weeks (e.g. the first update after a long-running start) is shown
   // as one multi-month period, never as a single month.
