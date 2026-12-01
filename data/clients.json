@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-10-20",
-  "as_of_label": "Oct 2026",
-  "as_of_long": "October 20, 2026",
+  "as_of": "2026-12-01",
+  "as_of_label": "Dec 2026",
+  "as_of_long": "December 1, 2026",
   "clients": [
     {
       "id": "kevin",
@@ -9,11 +9,13 @@
       "short": "Kevin",
       "ex": "Bybit and Hyperliquid",
       "since": "Nov 2023",
-      "months": 35,
+      "months": 37,
       "start": 60000,
-      "end": 269200,
+      "end": 242000,
       "quote": "I was skeptical at first. Watching it trade while I'm at work, sleeping, traveling — 291% later I can't imagine trading any other way.",
-      "shot": null
+      "shot": null,
+      "withdrawn": 40000,
+      "withdrawn_on": "Nov 2026"
     },
     {
       "id": "manuel",
@@ -21,9 +23,9 @@
       "short": "Manuel",
       "ex": "Hyperliquid",
       "since": "Apr 2023",
-      "months": 42,
+      "months": 44,
       "start": 100000,
-      "end": 314024,
+      "end": 329000,
       "quote": "",
       "shot": null,
       "founder": true,
@@ -35,11 +37,13 @@
       "short": "Abhi",
       "ex": "Bybit",
       "since": "Aug 2023",
-      "months": 38,
+      "months": 40,
       "start": 100000,
-      "end": 375090,
+      "end": 287000,
       "quote": "Bot hitting TON, MORPHO and a few others in the past few days… holy shit. It is so good.",
-      "shot": "img/results-abhi.jpg"
+      "shot": "img/results-abhi.jpg",
+      "withdrawn": 100000,
+      "withdrawn_on": "Oct 2026"
     },
     {
       "id": "daniel",
@@ -47,9 +51,9 @@
       "short": "Daniel",
       "ex": "Bybit",
       "since": "Jun 2023",
-      "months": 40,
+      "months": 42,
       "start": 30000,
-      "end": 115031,
+      "end": 139000,
       "quote": "",
       "shot": null
     },
@@ -59,9 +63,9 @@
       "short": "Camilo",
       "ex": "Binance",
       "since": "Jan 2024",
-      "months": 33,
+      "months": 35,
       "start": 18000,
-      "end": 82630,
+      "end": 105000,
       "quote": "I love this product. I got in at a great time and as a long-term investor with no futures trading knowledge, this was the best option for me.",
       "shot": "img/results-camilo.jpg"
     },
@@ -71,9 +75,9 @@
       "short": "Aero",
       "ex": "Bybit",
       "since": "Nov 2023",
-      "months": 35,
+      "months": 37,
       "start": 345000,
-      "end": 1145567,
+      "end": 1345995,
       "quote": "",
       "shot": null,
       "note": "High-capital account."
@@ -84,9 +88,9 @@
       "short": "Nick",
       "ex": "Hyperliquid",
       "since": "Jan 2024",
-      "months": 33,
+      "months": 35,
       "start": 25000,
-      "end": 67000,
+      "end": 88689,
       "quote": "",
       "shot": null
     },
@@ -96,9 +100,9 @@
       "short": "pvffy",
       "ex": "Hyperliquid",
       "since": "Mar 2025",
-      "months": 19,
+      "months": 21,
       "start": 65000,
-      "end": 134000,
+      "end": 165968,
       "quote": "",
       "shot": null
     }

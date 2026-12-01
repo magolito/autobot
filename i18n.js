@@ -251,8 +251,8 @@
     'Net gain': 'Ganancia neta',
     'Past performance does not guarantee future results.': 'El rendimiento pasado no garantiza resultados futuros.',
     'High-capital account.': 'Cuenta de alto capital.',
-    'Gain is the current account value compared with the total amount invested, including any money added later.':
-      'La ganancia es el valor actual de la cuenta comparado con el total invertido, incluido cualquier dinero agregado después.',
+    'Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.':
+      'La ganancia es el valor actual de la cuenta más los retiros, comparado con el total invertido, incluido cualquier dinero agregado después.',
     'Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.':
       'Los resultados varían según las condiciones del mercado, el capital, el plan y el nivel de riesgo que elige cada cliente. El rendimiento pasado no garantiza resultados futuros.',
     'Trading crypto involves substantial risk of loss. AutoBot is not investment advice.':
@@ -333,9 +333,13 @@
     [OWNER_NOTE, function (m) {
       return 'Nuestro fundador opera su propio dinero con AutoBot. Empezó con ' + m[1] + ' en ' + my(m[2], m[3]) + ' y agregó ' + m[4] + ' después de ' + months(m[5]) + '; la ganancia se mide sobre el total de ' + m[6] + ' invertidos.';
     }],
-    [new RegExp('^(.+), ' + MON + ' (\\d{4}) to ' + MON + ' (\\d{4}), (\\d+) months(?:\\. (\\$[\\d,]+) to start, (\\$[\\d,]+) added after (\\d+) months)?$'), function (m) {
+    [new RegExp('^(.+), ' + MON + ' (\\d{4}) to ' + MON + ' (\\d{4}), (\\d+) months(?:\\. (\\$[\\d,]+) to start, (\\$[\\d,]+) added after (\\d+) months)?(?:\\. (Withdrew .+))?$'), function (m) {
       var out = exch(m[1]) + ', de ' + my(m[2], m[3]) + ' a ' + my(m[4], m[5]) + ', ' + months(m[6]);
-      return m[7] ? out + '. ' + m[7] + ' al inicio, ' + m[8] + ' agregados después de ' + months(m[9]) : out;
+      if (m[7]) out += '. ' + m[7] + ' al inicio, ' + m[8] + ' agregados después de ' + months(m[9]);
+      return m[10] ? out + '. ' + translate(m[10]) : out;
+    }],
+    [new RegExp('^Withdrew (\\$[\\d,]+) in ' + MON + ' (\\d{4})(; the gain counts it\\.)?$'), function (m) {
+      return 'Retiró ' + m[1] + ' en ' + my(m[2], m[3]) + (m[4] ? '; la ganancia lo incluye.' : '');
     }],
     [new RegExp('^Full dashboard from ' + MON + ' (\\d{4})$'), function (m) { return 'Panel completo de ' + my(m[1], m[2]); }],
     [/^(.+) \(owner\)$/, function (m) { return m[1] + ' (dueño)'; }],

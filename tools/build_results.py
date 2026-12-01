@@ -24,8 +24,11 @@ ASOF, ASOF_LONG = _data['as_of_label'], _data['as_of_long']
 def money(v): return '${:,}'.format(v)
 def k(v): return ('$%gM' % round(v/1e6,2)) if v>=1e6 else ('$%gK' % round(v/1e3))
 for c in C:
-    c['gain']=round((c['end']/c['start']-1)*100,1); c['mult']=round(c['end']/c['start'],1)
-tot_s=sum(c['start'] for c in C); tot_e=sum(c['end'] for c in C); tot_g=round((tot_e/tot_s-1)*100,1)
+    # Money a client took out still counts as theirs: gain = (account value + withdrawals) vs invested.
+    c['withdrawn']=c.get('withdrawn',0); c['total']=c['end']+c['withdrawn']
+    c['gain']=round((c['total']/c['start']-1)*100,1); c['mult']=round(c['total']/c['start'],1)
+    c['wnote']=f"Withdrew {money(c['withdrawn'])} in {c['withdrawn_on']}" if c['withdrawn'] else ''
+tot_s=sum(c['start'] for c in C); tot_e=sum(c['end'] for c in C); tot_t=sum(c['total'] for c in C); tot_g=round((tot_t/tot_s-1)*100,1)
 avg_m=round(sum(c['months'] for c in C)/len(C))
 max_mult=max(c['mult'] for c in C)
 EXCH=['Bybit','Hyperliquid','Binance']
@@ -38,13 +41,13 @@ ALL_LABEL='All %s accounts' % word(N_ALL)
 e=html.escape
 rows=[]
 for c in sorted(C,key=lambda c:-c['gain']):
-    body=[f'<p>{c["months"]} months on {e(c["ex"])}, running since {c["since"]}.' + (f' {e(c["note"])}' if c.get('note') else '') + '</p>']
+    body=[f'<p>{c["months"]} months on {e(c["ex"])}, running since {c["since"]}.' + (f' {e(c["note"])}' if c.get('note') else '') + (f' {c["wnote"]}; the gain counts it.' if c['wnote'] else '') + '</p>']
     right=[]
     if c['quote']: right.append(f'<blockquote>“{e(c["quote"])}”</blockquote>')
     right.append(f'<button type="button" class="shot-btn" data-dash="{c["id"]}">View dashboard</button>')
-    rows.append(f'''    <details class="row" id="client-{c["id"]}" data-id="{c["id"]}" data-gain="{c["gain"]}" data-size="{c["end"]}" data-months="{c["months"]}" data-ex="{' '.join(x.lower() for x in c['exs'])}" style="--m:{round(c['mult']/max_mult,4)}">
+    rows.append(f'''    <details class="row" id="client-{c["id"]}" data-id="{c["id"]}" data-gain="{c["gain"]}" data-size="{c["end"]}" data-total="{c["total"]}" data-months="{c["months"]}" data-ex="{' '.join(x.lower() for x in c['exs'])}" style="--m:{round(c['mult']/max_mult,4)}">
       <summary>
-        <span><span class="row-name">{e(c["name"])}</span>{"<span class=\"row-meta\"><span class=\"founder\">Owner’s account</span></span>" if c.get("founder") else ""}</span>
+        <span><span class="row-name">{e(c["name"])}</span>{"<span class=\"row-meta\"><span class=\"founder\">Owner’s account</span></span>" if c.get("founder") else ""}{f"<span class=\"row-meta\"><span class=\"founder\">{c['wnote']}</span></span>" if c["wnote"] else ""}</span>
         <span class="num n-start">{money(c["start"])}</span>
         <span class="num n-end" data-from="{k(c["start"])}">{money(c["end"])}</span>
         <span class="num gain">+{c["gain"]}%</span>
@@ -108,7 +111,7 @@ main=f'''<header class="page-header rx-hero">
     <span class="num n-start">{money(tot_s)}</span>
     <span class="num n-end" data-from="{k(tot_s)}">{money(tot_e)}</span>
     <span class="num gain">+{tot_g}%</span>
-    <span class="num n-mult">{round(tot_e/tot_s,1)}×</span>
+    <span class="num n-mult">{round(tot_t/tot_s,1)}×</span>
     <span class="spacer"></span>
   </div>
 </section>
@@ -118,7 +121,7 @@ dialog='''<dialog class="dash" id="dash" aria-labelledby="dash-name">
   <div class="dash-card" id="dash-card"></div>
 </dialog>
 '''
-chart_data=json.dumps([dict({k2:c[k2] for k2 in ('id','name','short','start','end','gain','mult','ex','exs','since','months','quote','shot')}, founder=bool(c.get('founder'))) for c in C])
+chart_data=json.dumps([dict({k2:c[k2] for k2 in ('id','name','short','start','end','total','withdrawn','wnote','gain','mult','ex','exs','since','months','quote','shot')}, founder=bool(c.get('founder'))) for c in C])
 js='''<script>
 const CLIENTS = %s;
 
@@ -217,7 +220,7 @@ document.querySelectorAll('.sorter button').forEach(b => b.addEventListener('cli
       <div class="dash-bar"><span><strong>AutoBot</strong>Client account</span><button type="button" class="dash-close" data-close>Close</button></div>
       <div class="dash-head">
         <h2 class="dash-name" id="dash-name">${esc(c.name)}${c.founder ? '<span class="dash-owner">Owner’s account</span>' : ''}</h2>
-        <p class="dash-meta">${esc(c.ex)}, ${c.since} to @@ASOF@@, ${c.months} months${c.founder ? '. $50,000 to start, $50,000 added after 12 months' : ''}</p>
+        <p class="dash-meta">${esc(c.ex)}, ${c.since} to @@ASOF@@, ${c.months} months${c.founder ? '. $50,000 to start, $50,000 added after 12 months' : ''}${c.wnote ? '. ' + c.wnote : ''}</p>
       </div>
       <div class="dash-hero"><span class="dash-gain">+${c.gain.toFixed(1)}%%</span><span class="dash-path">${usd(c.start)} → ${usd(c.end)}</span></div>
       <div class="dash-bars" aria-hidden="true">
@@ -227,7 +230,7 @@ document.querySelectorAll('.sorter button').forEach(b => b.addEventListener('cli
       <div class="dash-stats">
         <div class="dash-stat"><span>Invested</span><b>${usd(c.start)}</b></div>
         <div class="dash-stat"><span>@@ASOF@@ value</span><b>${usd(c.end)}</b></div>
-        <div class="dash-stat"><span>Net gain</span><b class="up">+${usd(c.end - c.start)}</b></div>
+        <div class="dash-stat"><span>Net gain</span><b class="up">+${usd(c.total - c.start)}</b></div>
         <div class="dash-stat"><span>Growth</span><b>${c.mult}×</b></div>
       </div>
       ${c.quote ? `<blockquote class="dash-quote">“${esc(c.quote)}”<cite>${esc(c.name)}</cite></blockquote>` : ''}
@@ -276,13 +279,13 @@ onView(document.querySelectorAll('.row'), r => {
     const ids = pick.map(r => r.dataset.id);
     fig.classList.toggle('is-filtered', ex !== 'all');
     document.querySelectorAll('.slope-client').forEach(g => g.classList.toggle('is-kept', ids.includes(g.dataset.id)));
-    const sel = CLIENTS.filter(c => ids.includes(c.id)), s = sel.reduce((a,c) => a + c.start, 0), e = sel.reduce((a,c) => a + c.end, 0);
+    const sel = CLIENTS.filter(c => ids.includes(c.id)), s = sel.reduce((a,c) => a + c.start, 0), e = sel.reduce((a,c) => a + c.end, 0), t = sel.reduce((a,c) => a + c.total, 0);
     const lbl = document.getElementById('total-label');
     lbl.textContent = ex === 'all' ? '@@ALLLABEL@@' : (sel.length === 1 ? 'One account' : 'These ' + (words[sel.length] || sel.length) + ' accounts');
     total.querySelector('.n-start').textContent = fmt.usd(s);
     total.querySelector('.n-end').textContent = fmt.usd(e);
-    countUp(total.querySelector('.gain'), (e / s - 1) * 100, fmt.pct, 700);
-    total.querySelector('.n-mult').textContent = fmt.x(e / s);
+    countUp(total.querySelector('.gain'), (t / s - 1) * 100, fmt.pct, 700);
+    total.querySelector('.n-mult').textContent = fmt.x(t / s);
   }));
 })();
 
@@ -314,7 +317,7 @@ tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labell
   <p id="notes-h" class="notes-h">Notes</p>
   <ol>
     <li>Figures are as of @@ASOFLONG@@, provided by each client and shown with their consent. The founder's account is included and labelled.</li>
-    <li>Gain is the current account value compared with the total amount invested, including any money added later.</li>
+    <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
     <li>Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.</li>
     <li>Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
   </ol>
