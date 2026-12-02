@@ -6,17 +6,30 @@
 <title>AutoBot – Admin Panel</title>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuYXV0b2JvdC50cmFkaW5nJA" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.40.0/dist/clerk.browser.js" data-clerk-frontend-api="clerk.autobot.trading"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('ab_admin_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <style>
 :root {
+  --ink: #f2f1ed; --green: #4ade80; --green2: #4ade80; --cyan: #7fb2d6; --gold: #e0b25a;
+  --red: #f0776b; --purple: #f2f1ed; --bg: #090908; --bg2: #0f0f0e;
+  --surface: #141412; --surface2: #1b1b19; --border: rgba(255,255,255,0.1);
+  --text: #f2f1ed; --muted: #7f7d76; --muted2: #b5b2aa;
+  --t: 255,255,255; --g: 74,222,128; --r: 240,119,107; --au: 224,178,90; --c: 127,178,214;
+  --on-ink: #0b0b0a; --nav: rgba(9,9,8,.9); --field: #0f0f0e; --scrim: rgba(0,0,0,0.72);
+  color-scheme: dark;
+}
+html.light {
   --ink: #0e0e0c; --green: #1f6f4a; --green2: #1f6f4a; --cyan: #2f5d7c; --gold: #9a6b12;
   --red: #b4442f; --purple: #0e0e0c; --bg: #f2f1ed; --bg2: #eceae4;
   --surface: #f7f6f2; --surface2: #eceae4; --border: rgba(14,14,12,0.12);
   --text: #0e0e0c; --muted: #8c8c89; --muted2: #4e4e4b;
+  --t: 14,14,12; --g: 31,111,74; --r: 180,68,47; --au: 154,107,18; --c: 47,93,124;
+  --on-ink: #f2f1ed; --nav: rgba(242,241,237,.94); --field: #fff; --scrim: rgba(14,14,12,0.35);
+  color-scheme: light;
 }
 * { margin:0; padding:0; box-sizing:border-box }
 body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
 h1,h2,h3,h4 { font-family:'Playfair Display',sans-serif }
-::-webkit-scrollbar { width:3px } ::-webkit-scrollbar-thumb { background:rgba(31,111,74,0.2); border-radius:2px }
+::-webkit-scrollbar { width:3px } ::-webkit-scrollbar-thumb { background:rgba(var(--g),0.2); border-radius:2px }
 
 @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 @keyframes spin { to{transform:rotate(360deg)} }
@@ -27,17 +40,17 @@ nav { position:fixed; top:0; width:100%; background:rgba(4,7,13,0.95); backdrop-
 .nav-inner { max-width:1400px; margin:0 auto; padding:0 32px; height:60px; display:flex; align-items:center; justify-content:space-between; }
 .nav-brand { display:flex; align-items:center; gap:10px; font-family:'Playfair Display',sans-serif; font-weight:800; font-size:1.15em; color:var(--ink); }
 .nav-brand span { color:var(--green) }
-.admin-badge { background:rgba(14,14,12,0.12); border:1px solid rgba(14,14,12,0.3); color:var(--purple); font-size:0.65em; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:3px 10px; border-radius:100px; }
+.admin-badge { background:rgba(var(--t),0.12); border:1px solid rgba(var(--t),0.3); color:var(--purple); font-size:0.65em; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:3px 10px; border-radius:100px; }
 .nav-right { display:flex; align-items:center; gap:14px; }
 .nav-user { font-size:0.78em; color:var(--muted2); }
 .nav-btn { background:transparent; border:1px solid var(--border); color:var(--muted2); padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.78em; font-family:sans-serif; transition:all .2s; }
-.nav-btn:hover { border-color:rgba(14,14,12,.18); color:var(--ink); }
-.refresh-btn { background:rgba(31,111,74,0.07); border:1px solid rgba(31,111,74,0.2); color:var(--green); }
-.refresh-btn:hover { background:rgba(31,111,74,0.14); }
+.nav-btn:hover { border-color:rgba(var(--t),.18); color:var(--ink); }
+.refresh-btn { background:rgba(var(--g),0.07); border:1px solid rgba(var(--g),0.2); color:var(--green); }
+.refresh-btn:hover { background:rgba(var(--g),0.14); }
 
 /* ── SCREENS ── */
 #loading-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
-.loading-spinner { width:32px; height:32px; border:3px solid rgba(31,111,74,0.15); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
+.loading-spinner { width:32px; height:32px; border:3px solid rgba(var(--g),0.15); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
 .loading-text { font-size:0.8em; color:var(--muted2); }
 
 #denied-screen { min-height:100vh; display:none; align-items:center; justify-content:center; flex-direction:column; gap:20px; text-align:center; padding:40px; }
@@ -48,19 +61,19 @@ nav { position:fixed; top:0; width:100%; background:rgba(4,7,13,0.95); backdrop-
 /* ── LOGIN ── */
 #login-screen { min-height:100vh; display:none; align-items:center; justify-content:center; flex-direction:column; gap:24px; }
 .auth-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px; width:100%; max-width:420px; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.5); animation:fadeUp .4s ease; }
-.auth-card::before { content:''; position:absolute; top:0; left:15%; right:15%; height:1px; background:linear-gradient(90deg,transparent,rgba(31,111,74,0.5),transparent); }
+.auth-card::before { content:''; position:absolute; top:0; left:15%; right:15%; height:1px; background:linear-gradient(90deg,transparent,rgba(var(--g),0.5),transparent); }
 .auth-tag { font-size:0.67em; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:var(--purple); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
 .auth-tag::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--purple); animation:pulse 2s infinite; }
 .auth-title { font-size:1.7em; font-weight:800; color:var(--ink); letter-spacing:-.8px; margin-bottom:5px; }
 .auth-sub { color:var(--muted2); font-size:0.85em; margin-bottom:26px; }
 .form-group { margin-bottom:16px; }
 .form-group label { display:block; font-size:0.78em; font-weight:500; color:var(--muted2); margin-bottom:7px; letter-spacing:.5px; }
-.form-group input { width:100%; padding:11px 14px; background:rgba(14,14,12,0.04); border:1px solid var(--border); border-radius:10px; color:var(--ink); font-size:0.9em; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; }
-.form-group input:focus { border-color:rgba(14,14,12,0.4); background:rgba(14,14,12,0.03); }
-.auth-btn { width:100%; padding:13px; background:var(--ink); color:#f2f1ed; border:none; border-radius:10px; font-size:0.93em; font-weight:700; font-family:'Playfair Display',sans-serif; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; }
-.auth-btn:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(14,14,12,0.3); }
+.form-group input { width:100%; padding:11px 14px; background:rgba(var(--t),0.04); border:1px solid var(--border); border-radius:10px; color:var(--ink); font-size:0.9em; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; }
+.form-group input:focus { border-color:rgba(var(--t),0.4); background:rgba(var(--t),0.03); }
+.auth-btn { width:100%; padding:13px; background:var(--ink); color:var(--on-ink); border:none; border-radius:10px; font-size:0.93em; font-weight:700; font-family:'Playfair Display',sans-serif; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; }
+.auth-btn:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(0,0,0,0.5); }
 .auth-btn:disabled { opacity:0.5; transform:none; cursor:not-allowed; }
-.auth-error { background:rgba(180,68,47,0.07); border:1px solid rgba(180,68,47,0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--red); margin-bottom:16px; display:none; }
+.auth-error { background:rgba(var(--r),0.07); border:1px solid rgba(var(--r),0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--red); margin-bottom:16px; display:none; }
 
 /* ── ADMIN DASHBOARD ── */
 #admin-screen { display:none; padding-top:60px; }
@@ -86,25 +99,25 @@ nav { position:fixed; top:0; width:100%; background:rgba(4,7,13,0.95); backdrop-
 .table-sub { font-size:0.78em; color:var(--muted2); margin-top:2px; }
 .client-table { width:100%; border-collapse:collapse; }
 .client-table th { font-size:0.67em; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted); padding:12px 20px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-.client-table td { padding:14px 20px; border-bottom:1px solid rgba(14,14,12,0.03); font-size:0.88em; vertical-align:middle; }
+.client-table td { padding:14px 20px; border-bottom:1px solid rgba(var(--t),0.03); font-size:0.88em; vertical-align:middle; }
 .client-table tr:last-child td { border-bottom:none; }
-.client-table tr:hover td { background:rgba(14,14,12,0.02); }
+.client-table tr:hover td { background:rgba(var(--t),0.02); }
 .client-name { font-weight:600; color:var(--ink); font-size:0.92em; }
 .client-email { font-size:0.75em; color:var(--muted2); margin-top:2px; }
 .wallet-addr { font-size:0.78em; color:var(--muted2); font-family:monospace; }
 .pnl-pos { color:var(--green); font-weight:700; }
 .pnl-neg { color:var(--red); font-weight:700; }
 .risk-pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:100px; font-size:0.72em; font-weight:700; letter-spacing:.5px; }
-.risk-conservative { background:rgba(31,111,74,0.1); color:var(--green); border:1px solid rgba(31,111,74,0.2); }
-.risk-moderate { background:rgba(47,93,124,0.1); color:var(--cyan); border:1px solid rgba(47,93,124,0.2); }
-.risk-aggressive { background:rgba(154,107,18,0.1); color:var(--gold); border:1px solid rgba(154,107,18,0.2); }
-.risk-maximum { background:rgba(180,68,47,0.1); color:var(--red); border:1px solid rgba(180,68,47,0.2); }
+.risk-conservative { background:rgba(var(--g),0.1); color:var(--green); border:1px solid rgba(var(--g),0.2); }
+.risk-moderate { background:rgba(var(--c),0.1); color:var(--cyan); border:1px solid rgba(var(--c),0.2); }
+.risk-aggressive { background:rgba(var(--au),0.1); color:var(--gold); border:1px solid rgba(var(--au),0.2); }
+.risk-maximum { background:rgba(var(--r),0.1); color:var(--red); border:1px solid rgba(var(--r),0.2); }
 .status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:6px; }
 .status-live { background:var(--green); box-shadow:0 0 8px var(--green); }
 .status-loading { background:var(--gold); animation:pulse 1.5s infinite; }
 .status-error { background:var(--red); }
-.view-btn { background:rgba(14,14,12,0.08); border:1px solid rgba(14,14,12,0.2); color:var(--purple); padding:5px 12px; border-radius:7px; cursor:pointer; font-size:0.76em; font-weight:600; font-family:sans-serif; transition:all .2s; white-space:nowrap; }
-.view-btn:hover { background:rgba(14,14,12,0.16); }
+.view-btn { background:rgba(var(--t),0.08); border:1px solid rgba(var(--t),0.2); color:var(--purple); padding:5px 12px; border-radius:7px; cursor:pointer; font-size:0.76em; font-weight:600; font-family:sans-serif; transition:all .2s; white-space:nowrap; }
+.view-btn:hover { background:rgba(var(--t),0.16); }
 .loading-row td { text-align:center; padding:40px; color:var(--muted); font-size:0.85em; }
 .empty-row td { text-align:center; padding:48px; }
 .empty-icon { font-size:2em; margin-bottom:12px; }
@@ -112,48 +125,48 @@ nav { position:fixed; top:0; width:100%; background:rgba(4,7,13,0.95); backdrop-
 .empty-desc { color:var(--muted); font-size:0.83em; line-height:1.6; }
 
 /* ── CLIENT DETAIL MODAL ── */
-#client-modal { display:none; position:fixed; inset:0; z-index:200; align-items:center; justify-content:center; background:rgba(14,14,12,0.35); backdrop-filter:blur(8px); padding:20px; }
+#client-modal { display:none; position:fixed; inset:0; z-index:200; align-items:center; justify-content:center; background:var(--scrim); backdrop-filter:blur(8px); padding:20px; }
 #client-modal.open { display:flex; }
 .modal-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:0; max-width:680px; width:100%; max-height:90vh; overflow-y:auto; position:relative; animation:fadeUp .3s ease; }
-.modal-card::before { content:''; position:absolute; top:0; left:15%; right:15%; height:1px; background:linear-gradient(90deg,transparent,rgba(14,14,12,0.4),transparent); }
+.modal-card::before { content:''; position:absolute; top:0; left:15%; right:15%; height:1px; background:linear-gradient(90deg,transparent,rgba(var(--t),0.4),transparent); }
 .modal-header { padding:24px 28px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; }
 .modal-name { font-family:'Playfair Display',sans-serif; font-weight:800; font-size:1.3em; color:var(--ink); }
 .modal-email { font-size:0.8em; color:var(--muted2); margin-top:3px; }
 .modal-close { background:none; border:1px solid var(--border); color:var(--muted2); width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:1.1em; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
-.modal-close:hover { border-color:rgba(14,14,12,.2); color:var(--ink); }
+.modal-close:hover { border-color:rgba(var(--t),.2); color:var(--ink); }
 .modal-body { padding:24px 28px; }
 .modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
-.modal-stat { background:rgba(14,14,12,0.03); border:1px solid var(--border); border-radius:12px; padding:16px; }
+.modal-stat { background:rgba(var(--t),0.03); border:1px solid var(--border); border-radius:12px; padding:16px; }
 .modal-stat-label { font-size:0.65em; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
 .modal-stat-value { font-family:'Playfair Display',sans-serif; font-size:1.4em; font-weight:800; color:var(--ink); }
 .modal-stat-sub { font-size:0.75em; color:var(--muted2); margin-top:4px; }
 .modal-section-title { font-size:0.7em; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; margin-top:20px; }
-.modal-wallet { background:rgba(14,14,12,0.03); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-family:monospace; font-size:0.82em; color:var(--muted2); word-break:break-all; }
+.modal-wallet { background:rgba(var(--t),0.03); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-family:monospace; font-size:0.82em; color:var(--muted2); word-break:break-all; }
 .modal-actions { display:flex; gap:10px; margin-top:20px; }
 .modal-action-btn { flex:1; padding:11px; border-radius:10px; font-size:0.86em; font-weight:700; font-family:'Playfair Display',sans-serif; cursor:pointer; transition:all .2s; text-align:center; border:1px solid; }
-.modal-action-primary { background:rgba(31,111,74,0.08); border-color:rgba(31,111,74,0.2); color:var(--green); }
-.modal-action-primary:hover { background:rgba(31,111,74,0.14); }
-.modal-action-secondary { background:rgba(14,14,12,0.08); border-color:rgba(14,14,12,0.2); color:var(--purple); }
-.modal-action-secondary:hover { background:rgba(14,14,12,0.14); }
+.modal-action-primary { background:rgba(var(--g),0.08); border-color:rgba(var(--g),0.2); color:var(--green); }
+.modal-action-primary:hover { background:rgba(var(--g),0.14); }
+.modal-action-secondary { background:rgba(var(--t),0.08); border-color:rgba(var(--t),0.2); color:var(--purple); }
+.modal-action-secondary:hover { background:rgba(var(--t),0.14); }
 .positions-mini { margin-top:4px; }
-.pos-mini-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(14,14,12,0.04); font-size:0.83em; }
+.pos-mini-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(var(--t),0.04); font-size:0.83em; }
 .pos-mini-row:last-child { border-bottom:none; }
 .no-positions { color:var(--muted); font-size:0.83em; padding:8px 0; }
 
 /* ── ADD CLIENT SECTION ── */
-.add-client-card { background:var(--surface); border:1px solid rgba(14,14,12,0.15); border-radius:16px; padding:24px 28px; margin-bottom:28px; }
+.add-client-card { background:var(--surface); border:1px solid rgba(var(--t),0.15); border-radius:16px; padding:24px 28px; margin-bottom:28px; }
 .add-client-title { font-family:'Playfair Display',sans-serif; font-weight:700; color:var(--ink); margin-bottom:5px; }
 .add-client-sub { font-size:0.82em; color:var(--muted2); margin-bottom:20px; line-height:1.6; }
 .add-client-grid { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:12px; align-items:end; }
 .add-input-group label { display:block; font-size:0.72em; font-weight:500; color:var(--muted2); margin-bottom:6px; letter-spacing:.5px; }
-.add-input { width:100%; padding:10px 13px; background:rgba(14,14,12,0.04); border:1px solid var(--border); border-radius:9px; color:var(--ink); font-size:0.86em; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; }
-.add-input:focus { border-color:rgba(14,14,12,0.4); }
+.add-input { width:100%; padding:10px 13px; background:rgba(var(--t),0.04); border:1px solid var(--border); border-radius:9px; color:var(--ink); font-size:0.86em; font-family:'DM Sans',sans-serif; outline:none; transition:border-color .2s; }
+.add-input:focus { border-color:rgba(var(--t),0.4); }
 .add-input::placeholder { color:var(--muted); }
-.add-submit-btn { padding:10px 20px; background:var(--ink); color:#f2f1ed; border:none; border-radius:9px; font-size:0.86em; font-weight:700; font-family:'Playfair Display',sans-serif; cursor:pointer; transition:all .2s; white-space:nowrap; height:40px; }
-.add-submit-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(14,14,12,0.3); }
+.add-submit-btn { padding:10px 20px; background:var(--ink); color:var(--on-ink); border:none; border-radius:9px; font-size:0.86em; font-weight:700; font-family:'Playfair Display',sans-serif; cursor:pointer; transition:all .2s; white-space:nowrap; height:40px; }
+.add-submit-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,0.5); }
 .add-note { font-size:0.75em; color:var(--muted); margin-top:12px; line-height:1.6; }
-.add-success { background:rgba(31,111,74,0.06); border:1px solid rgba(31,111,74,0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--green); margin-top:12px; display:none; }
-.add-error { background:rgba(180,68,47,0.06); border:1px solid rgba(180,68,47,0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--red); margin-top:12px; display:none; }
+.add-success { background:rgba(var(--g),0.06); border:1px solid rgba(var(--g),0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--green); margin-top:12px; display:none; }
+.add-error { background:rgba(var(--r),0.06); border:1px solid rgba(var(--r),0.2); border-radius:9px; padding:10px 14px; font-size:0.82em; color:var(--red); margin-top:12px; display:none; }
 
 @media(max-width:900px) {
   .summary-grid { grid-template-columns:repeat(2,1fr); }
@@ -168,23 +181,23 @@ nav { position:fixed; top:0; width:100%; background:rgba(4,7,13,0.95); backdrop-
 
 .mf-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
 .mf-row label{display:flex;flex-direction:column;gap:5px;font-size:0.72em;color:var(--muted2);flex:1;min-width:130px}
-.mf-row input{padding:8px 12px;background:rgba(14,14,12,0.04);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:1.1em;font-family:sans-serif;outline:none}
-.mf-row input:focus{border-color:rgba(14,14,12,0.4)}
-.mf-btn{padding:9px 14px;background:rgba(14,14,12,0.04);border:1px solid var(--border);color:var(--ink);border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;white-space:nowrap}
-.mf-primary{background:rgba(31,111,74,0.1);border-color:rgba(31,111,74,0.25);color:var(--green)}
+.mf-row input{padding:8px 12px;background:rgba(var(--t),0.04);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:1.1em;font-family:sans-serif;outline:none}
+.mf-row input:focus{border-color:rgba(var(--t),0.4)}
+.mf-btn{padding:9px 14px;background:rgba(var(--t),0.04);border:1px solid var(--border);color:var(--ink);border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;white-space:nowrap}
+.mf-primary{background:rgba(var(--g),0.1);border-color:rgba(var(--g),0.25);color:var(--green)}
 .mf-table{width:100%;border-collapse:collapse;font-size:0.82em}
 .mf-table th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border)}
-.mf-table td{padding:8px;border-bottom:1px solid rgba(14,14,12,0.04);color:var(--ink)}
+.mf-table td{padding:8px;border-bottom:1px solid rgba(var(--t),0.04);color:var(--ink)}
 .mf-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:0.95em}
 
 /* ── AutoBot cream theme ── */
 body{-webkit-font-smoothing:antialiased}
 .page-title,.auth-title,.modal-name,.table-title,.denied-title{font-weight:400!important;letter-spacing:-.01em!important}
-nav{background:rgba(242,241,237,.94)!important}
+nav{background:var(--nav)!important}
 .nav-brand{font-family:'DM Sans',sans-serif!important;font-weight:500!important;color:var(--ink)!important;font-size:1em!important}
 .admin-badge{background:none!important;border:1px solid var(--border)!important;color:var(--muted2)!important;font-family:'DM Mono',monospace;font-weight:400!important;letter-spacing:.1em!important}
 .nav-btn,.view-btn,.mf-btn,.modal-action-btn{font-family:'DM Sans',sans-serif!important;border-radius:100px!important;font-weight:500!important}
-.refresh-btn{background:var(--ink)!important;border-color:var(--ink)!important;color:#f2f1ed!important}
+.refresh-btn{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-ink)!important}
 .view-btn{background:none!important;border:1px solid var(--border)!important;color:var(--ink)!important}
 .view-btn:hover{border-color:var(--ink)!important}
 .page-title{font-size:2.6em!important}
@@ -202,17 +215,17 @@ nav{background:rgba(242,241,237,.94)!important}
 .pnl-pos,.pnl-neg{font-family:'DM Mono',monospace;font-weight:400!important}
 .status-live{box-shadow:none!important}
 .risk-pill{font-family:'DM Mono',monospace;font-weight:400!important}
-.modal-card{background:#f7f6f2!important}
-.form-group input,.add-input,.mf-row input,#modal-expiry-input{background:#fff!important;color:var(--ink)!important;border-color:var(--border)!important}
-.mf-primary{background:var(--ink)!important;border-color:var(--ink)!important;color:#f2f1ed!important}
-.loading-spinner{border-color:rgba(14,14,12,.12)!important;border-top-color:var(--ink)!important}
+.modal-card{background:var(--surface)!important}
+.form-group input,.add-input,.mf-row input,#modal-expiry-input{background:var(--field)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.mf-primary{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-ink)!important}
+.loading-spinner{border-color:rgba(var(--t),.12)!important;border-top-color:var(--ink)!important}
 .admin-wrap{padding-top:48px}
 .page-title,.auth-title,.modal-name,.table-title,.denied-title,.sum-value,.modal-stat-value{font-family:'Playfair Display',Georgia,serif!important}
 .auth-title{margin-bottom:22px!important}
 #modal-expiry-display{flex-basis:100%}
 .client-table td span{white-space:nowrap}
 @media(max-width:600px){.nav-user{display:none}.nav-inner{padding:0 16px!important}.nav-right{gap:8px!important}.nav-btn{white-space:nowrap}.page-header{align-items:flex-start!important}}
-.auth-btn div{border-color:rgba(242,241,237,.3)!important;border-top-color:#f2f1ed!important}
+.auth-btn div{border-color:rgba(127,127,127,.4)!important;border-top-color:var(--on-ink)!important}
 .present .pv-hide,.present .client-email,.present .modal-email,.present #modal-newkey,.present .mf-row,.present .mf-del,.present #modal-pending-section{display:none!important;}
 .present #clients-table th:nth-child(6),.present #clients-table td:nth-child(6),.present #clients-table th:nth-child(7),.present #clients-table td:nth-child(7){display:none;}
 #archived-line{margin:14px 4px 0;font-size:0.78em;color:var(--muted2);}
@@ -294,11 +307,11 @@ nav{background:rgba(242,241,237,.94)!important}
       <div>
                 <div class="page-title">Clients</div>
       </div>
-      <div style="display:flex;gap:16px;align-items:center;font-size:0.78em;color:var(--muted2)"><span id="last-refresh-label"></span><button type="button" class="nav-btn" id="present-btn" onclick="togglePresent()">Presentation view</button><button type="button" class="nav-btn pv-hide" onclick="toggleAddClient()">Add client</button></div>
+      <div style="display:flex;gap:16px;align-items:center;font-size:0.78em;color:var(--muted2)"><span id="last-refresh-label"></span><button type="button" class="nav-btn" id="theme-btn" onclick="toggleTheme()"></button><button type="button" class="nav-btn" id="present-btn" onclick="togglePresent()">Presentation view</button><button type="button" class="nav-btn pv-hide" onclick="toggleAddClient()">Add client</button></div>
     </div>
 
     <!-- Add a client tracked by monthly figures (no exchange connection, nothing is emailed to them) -->
-    <div id="add-client" class="pv-hide" style="display:none;margin:0 0 22px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:rgba(14,14,12,0.02)">
+    <div id="add-client" class="pv-hide" style="display:none;margin:0 0 22px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:rgba(var(--t),0.02)">
       <div style="font-weight:600;margin-bottom:4px">Add a client</div>
       <div style="font-size:0.8em;color:var(--muted2);margin-bottom:12px">Creates an account tracked by the figures you enter. The client is not emailed and has no password until you invite them.</div>
       <div class="mf-row">
@@ -360,7 +373,7 @@ nav{background:rgba(242,241,237,.94)!important}
             </tr>
           </thead>
           <tbody id="clients-tbody">
-            <tr class="loading-row"><td colspan="8"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:14px;height:14px;border:2px solid rgba(31,111,74,.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div> Loading clients…</div></td></tr>
+            <tr class="loading-row"><td colspan="8"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:14px;height:14px;border:2px solid rgba(var(--g),.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div> Loading clients…</div></td></tr>
           </tbody>
         </table>
         <div id="archived-line" class="pv-hide"></div>
@@ -412,8 +425,8 @@ nav{background:rgba(242,241,237,.94)!important}
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <div id="modal-expiry-display" style="font-size:0.88em;color:var(--muted2)">Not set</div>
         <div style="display:flex;gap:8px;align-items:center;flex:1;min-width:200px">
-          <input type="date" id="modal-expiry-input" style="flex:1;padding:8px 12px;background:rgba(14,14,12,0.04);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:0.84em;font-family:sans-serif;outline:none;min-width:140px" onchange="this.style.borderColor='rgba(14,14,12,0.4)'">
-          <button onclick="saveExpiryDate()" style="padding:8px 14px;background:rgba(14,14,12,0.1);border:1px solid rgba(14,14,12,0.25);color:var(--purple);border-radius:8px;font-size:0.82em;font-weight:700;font-family:sans-serif;cursor:pointer;white-space:nowrap;transition:all .2s" onmouseover="this.style.background='rgba(14,14,12,0.18)'" onmouseout="this.style.background='rgba(14,14,12,0.1)'">Update →</button>
+          <input type="date" id="modal-expiry-input" style="flex:1;padding:8px 12px;background:rgba(var(--t),0.04);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:0.84em;font-family:sans-serif;outline:none;min-width:140px" onchange="this.style.borderColor='rgba(var(--t),0.4)'">
+          <button onclick="saveExpiryDate()" style="padding:8px 14px;background:rgba(var(--t),0.1);border:1px solid rgba(var(--t),0.25);color:var(--purple);border-radius:8px;font-size:0.82em;font-weight:700;font-family:sans-serif;cursor:pointer;white-space:nowrap;transition:all .2s" onmouseover="this.style.background='rgba(var(--t),0.18)'" onmouseout="this.style.background='rgba(var(--t),0.1)'">Update →</button>
         </div>
       </div>
       <div id="modal-expiry-result" style="display:none;margin-top:8px;font-size:0.78em;padding:8px 12px;border-radius:7px"></div>
@@ -421,7 +434,7 @@ nav{background:rgba(242,241,237,.94)!important}
       <div id="modal-newkey" style="display:none;margin-top:12px;padding:12px 14px;border:1px solid var(--border);font-size:0.84em;line-height:1.6">
         <strong>New key waiting</strong> <span id="modal-newkey-when" style="color:var(--muted2)"></span><br>
         Copy it from Clerk → this user → Metadata → Private, update the bot, then:
-        <button onclick="markKeyApplied()" id="modal-newkey-btn" style="display:block;margin-top:8px;padding:8px 14px;background:var(--ink);color:#fff;border:none;font-size:0.95em;font-family:sans-serif;cursor:pointer">Mark key as applied</button>
+        <button onclick="markKeyApplied()" id="modal-newkey-btn" style="display:block;margin-top:8px;padding:8px 14px;background:var(--ink);color:var(--on-ink);border:none;font-size:0.95em;font-family:sans-serif;cursor:pointer">Mark key as applied</button>
         <div id="modal-newkey-result" style="display:none;margin-top:8px;color:var(--red)"></div>
       </div>
 
@@ -461,13 +474,13 @@ nav{background:rgba(242,241,237,.94)!important}
       <div class="positions-mini" id="modal-positions"></div>
 
       <!-- Pending risk request section -->
-      <div id="modal-pending-section" style="display:none;margin-top:20px;background:rgba(154,107,18,0.05);border:1px solid rgba(154,107,18,0.2);border-radius:12px;padding:16px">
+      <div id="modal-pending-section" style="display:none;margin-top:20px;background:rgba(var(--au),0.05);border:1px solid rgba(var(--au),0.2);border-radius:12px;padding:16px">
         <div style="font-size:0.67em;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Risk change request</div>
         <div style="font-size:0.88em;color:var(--ink);margin-bottom:4px">Client is requesting a change to: <strong id="modal-pending-value" style="color:var(--gold)">—</strong></div>
         <div style="font-size:0.77em;color:var(--muted2);margin-bottom:14px">Submitted: <span id="modal-pending-time">—</span></div>
         <div style="display:flex;gap:10px">
-          <button id="modal-approve-btn" onclick="handleRiskRequest('approve')" style="flex:1;padding:10px;background:rgba(31,111,74,0.1);border:1px solid rgba(31,111,74,0.25);color:var(--green);border-radius:9px;font-size:0.86em;font-weight:700;font-family:'Playfair Display',sans-serif;cursor:pointer;transition:all .2s">Approve</button>
-          <button id="modal-reject-btn" onclick="handleRiskRequest('reject')" style="flex:1;padding:10px;background:rgba(180,68,47,0.08);border:1px solid rgba(180,68,47,0.2);color:var(--red);border-radius:9px;font-size:0.86em;font-weight:700;font-family:'Playfair Display',sans-serif;cursor:pointer;transition:all .2s">Reject</button>
+          <button id="modal-approve-btn" onclick="handleRiskRequest('approve')" style="flex:1;padding:10px;background:rgba(var(--g),0.1);border:1px solid rgba(var(--g),0.25);color:var(--green);border-radius:9px;font-size:0.86em;font-weight:700;font-family:'Playfair Display',sans-serif;cursor:pointer;transition:all .2s">Approve</button>
+          <button id="modal-reject-btn" onclick="handleRiskRequest('reject')" style="flex:1;padding:10px;background:rgba(var(--r),0.08);border:1px solid rgba(var(--r),0.2);color:var(--red);border-radius:9px;font-size:0.86em;font-weight:700;font-family:'Playfair Display',sans-serif;cursor:pointer;transition:all .2s">Reject</button>
         </div>
         <div id="modal-request-result" style="display:none;margin-top:10px;font-size:0.8em;text-align:center;padding:8px;border-radius:8px"></div>
       </div>
@@ -490,6 +503,9 @@ var BYBIT_PROXY = '/.netlify/functions/bybit-proxy';
 
 // Calls a protected Netlify function with the admin's Clerk session token.
 // The server re-checks admin status itself; this just proves who is calling.
+function toggleTheme(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('ab_admin_theme',l?'light':'dark')}catch(e){}paintThemeBtn();}
+function paintThemeBtn(){var b=document.getElementById('theme-btn');if(b)b.textContent=document.documentElement.classList.contains('light')?'Dark':'Light';}
+paintThemeBtn();
 function authFetch(url, opts) {
   opts = opts || {};
   if (!window.Clerk || !Clerk.session) return Promise.reject(new Error('Not signed in'));
@@ -562,7 +578,7 @@ function doLogin() {
   err.style.display = 'none';
   if (!email || !pw) { err.textContent = 'Please enter your email and password.'; err.style.display = 'block'; return; }
   btn.disabled = true;
-  btn.innerHTML = '<div style="width:14px;height:14px;border:2px solid rgba(14,14,12,0.2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite"></div> Signing in…';
+  btn.innerHTML = '<div style="width:14px;height:14px;border:2px solid rgba(var(--t),0.2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite"></div> Signing in…';
 
   var signInObj = Clerk.signIn || Clerk.client.signIn;
   signInObj.create({ strategy: 'password', identifier: email, password: pw })
@@ -604,7 +620,7 @@ function doTotp() {
   err.style.display = 'none';
   if (!code || code.length !== 6) { err.textContent = 'Enter the 6-digit code.'; err.style.display = 'block'; return; }
   if (!_pendingSignIn) { showLoginScreen(); return; }
-  btn.disabled = true; btn.innerHTML = '<div style="width:13px;height:13px;border:2px solid rgba(14,14,12,.2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite"></div>';
+  btn.disabled = true; btn.innerHTML = '<div style="width:13px;height:13px;border:2px solid rgba(var(--t),.2);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite"></div>';
   _pendingSignIn.attemptSecondFactor({ strategy: _pendingSecondStrategy, code: code })
     .then(function(r) {
       if (r.status === 'complete') return Clerk.setActive({ session: r.createdSessionId });
@@ -638,7 +654,7 @@ function showAdminDashboard(user) {
 
 function loadClients() {
   var tbody = document.getElementById('clients-tbody');
-  tbody.innerHTML = '<tr class="loading-row"><td colspan="8"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:14px;height:14px;border:2px solid rgba(31,111,74,.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div> Fetching clients from Clerk…</div></td></tr>';
+  tbody.innerHTML = '<tr class="loading-row"><td colspan="8"><div style="display:flex;align-items:center;justify-content:center;gap:10px"><div style="width:14px;height:14px;border:2px solid rgba(var(--g),.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div> Fetching clients from Clerk…</div></td></tr>';
 
   authFetch('/.netlify/functions/get-clients')
     .then(function(r) { return r.json(); })
@@ -671,14 +687,14 @@ function loadClients() {
         var tr = document.createElement('tr');
         tr.id = 'client-row-' + i;
         tr.innerHTML = '<td><div class="client-name">'+esc(c.name)+'</div><div class="client-email">'+esc(c.email)+'</div></td>'
-          + '<td colspan="6"><div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.83em"><div style="width:10px;height:10px;border:2px solid rgba(31,111,74,.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div>Fetching live data…</div></td><td></td>';
+          + '<td colspan="6"><div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.83em"><div style="width:10px;height:10px;border:2px solid rgba(var(--g),.15);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite"></div>Fetching live data…</div></td><td></td>';
         tbody.appendChild(tr);
       });
 
       // Unconfigured clients shown as a notice row
       if (unconfigured.length > 0) {
         var noticeRow = document.createElement('tr');
-        noticeRow.innerHTML = '<td colspan="8" style="padding:12px 20px;background:rgba(154,107,18,0.03);border-top:1px solid rgba(154,107,18,0.1)">'
+        noticeRow.innerHTML = '<td colspan="8" style="padding:12px 20px;background:rgba(var(--au),0.03);border-top:1px solid rgba(var(--au),0.1)">'
           + '<span style="font-size:0.78em;color:var(--gold)">⚠ ' + unconfigured.length + ' user' + (unconfigured.length>1?'s':'') + ' without wallet configured: '
           + unconfigured.map(function(c){ return '<strong>'+esc(c.name)+'</strong>'; }).join(', ')
           + ' — add <code>hl_address</code> to their Clerk publicMetadata.</span></td>';
@@ -806,7 +822,7 @@ function renderClientRow(r) {
       : '<span class="status-dot status-error"></span>Error';
 
   var pendingBadge = (c.pending_risk_request && c.pending_risk_request.status === 'pending')
-    ? ' <span style="display:inline-flex;align-items:center;background:rgba(154,107,18,0.12);border:1px solid rgba(154,107,18,0.3);color:var(--gold);font-size:0.65em;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:100px;margin-left:6px;vertical-align:middle">Request</span>'
+    ? ' <span style="display:inline-flex;align-items:center;background:rgba(var(--au),0.12);border:1px solid rgba(var(--au),0.3);color:var(--gold);font-size:0.65em;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:100px;margin-left:6px;vertical-align:middle">Request</span>'
     : '';
   // API key expiry
   var expiryHtml = '<span style="color:var(--muted);font-size:0.82em">Not set</span>';
@@ -1067,7 +1083,7 @@ function handleRiskRequest(action) {
 
     var isApprove = action === 'approve';
     resultEl.style.display = 'block';
-    resultEl.style.background = isApprove ? 'rgba(31,111,74,0.08)' : 'rgba(180,68,47,0.08)';
+    resultEl.style.background = isApprove ? 'rgba(var(--g),0.08)' : 'rgba(var(--r),0.08)';
     resultEl.style.color = isApprove ? 'var(--green)' : 'var(--red)';
     resultEl.textContent = isApprove
       ? '✅ Approved! Risk level updated to ' + data.risk_level + '% in Clerk.'
@@ -1086,7 +1102,7 @@ function handleRiskRequest(action) {
   })
   .catch(function(e) {
     resultEl.style.display = 'block';
-    resultEl.style.background = 'rgba(180,68,47,0.08)';
+    resultEl.style.background = 'rgba(var(--r),0.08)';
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = '⚠ Error: ' + e.message;
     approveBtn.disabled = false; approveBtn.textContent = '✅ Approve';
@@ -1097,7 +1113,7 @@ function handleRiskRequest(action) {
 
 // ---- Add / archive clients, modeled path, presentation view ----
 function acMsg(text, ok){ var el=document.getElementById('ac-result'); el.textContent=text; el.style.display='block';
-  el.style.background = ok ? 'rgba(31,111,74,0.08)' : 'rgba(180,68,47,0.08)'; el.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+  el.style.background = ok ? 'rgba(var(--g),0.08)' : 'rgba(var(--r),0.08)'; el.style.color = ok ? 'var(--green)' : 'var(--red)'; }
 function toggleAddClient(){ var el=document.getElementById('add-client'); el.style.display = el.style.display==='none' ? 'block' : 'none'; }
 function createClient(){
   var btn=document.getElementById('ac-btn');
@@ -1157,7 +1173,7 @@ try{ if(sessionStorage.getItem('ab_present')) document.addEventListener('DOMCont
 // ---- Monthly figures: save start, add/delete monthly updates ----
 function currentModalClient(){ return _clients[parseInt(document.getElementById('client-modal').dataset.clientIndex)]; }
 function mfMsg(text, ok){ var el=document.getElementById('mf-result'); el.textContent=text; el.style.display='block';
-  el.style.background = ok ? 'rgba(31,111,74,0.08)' : 'rgba(180,68,47,0.08)'; el.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+  el.style.background = ok ? 'rgba(var(--g),0.08)' : 'rgba(var(--r),0.08)'; el.style.color = ok ? 'var(--green)' : 'var(--red)'; }
 function renderSnapshotList(c){
   var el = document.getElementById('mf-list'), ms = manualSummary(c);
   if (!ms.snaps.length){ el.innerHTML = '<div class="no-positions">No monthly updates yet.</div>'; return; }
