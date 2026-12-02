@@ -554,6 +554,13 @@ html.dk footer{margin-top:0;}
 .mb-chip b{font:400 13px 'DM Mono',monospace;}
 .mb-chip em{font-style:normal;font-size:11px;color:#7f7d76;white-space:nowrap;}
 
+.pd-pos td,.pd-pos th{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.pd-pos td i{font-style:normal;color:var(--gray);font-size:.88em;margin-left:4px;}
+/* longs and gains green, shorts and losses red (the table's own text colour was winning) */
+.pd-pos td.pd-up{color:#4ade80;}.pd-pos td.pd-dn{color:#f0776b;}
+.pd-pos td.pd-up i,.pd-pos td.pd-dn i{color:inherit;opacity:.75;}
+.pd-pos td:nth-child(n+3),.pd-pos th:nth-child(n+3){text-align:right;}
+#tab-possnap[hidden]{display:none!important;}
 .pd-tag{display:inline-block;margin-left:10px;padding:2px 8px;border:1px solid rgba(201,169,120,.45);border-radius:999px;font:400 9.5px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#c9a978;vertical-align:1px;white-space:nowrap;}
 .pd-model-only,.pd-preview-only{display:none;}
 .pd-modeled .pd-model-only{display:inline;}
@@ -577,6 +584,10 @@ html.dk footer{margin-top:0;}
   html.dk .pd-manual .pd-bars{height:auto;min-height:0;align-self:stretch;overflow:hidden;}
   html.dk .pd-manual .mb-plot{min-height:0;}
   html.dk .pd-manual #tab-analytics .pd-two{align-self:center;}
+  /* an account with a positions snapshot keeps the first screen and scrolls on to the positions */
+  html.dk .pd.pd-manual.pd-has-pos{height:auto;overflow:visible;display:block;}
+  html.dk .pd-manual.pd-has-pos .pd-main{grid-template-rows:auto auto minmax(340px,44vh) minmax(210px,26vh) auto auto;}
+  html.dk .pd-manual.pd-has-pos #tab-possnap{grid-column:1/-1;grid-row:5;}
   /* live accounts have trades and positions too, so they scroll below the first screen */
   html.dk .pd:not(.pd-manual) .pd-chart{min-height:44vh;}
 }
@@ -773,6 +784,12 @@ html.dk footer{margin-top:0;}
       <div class="positions-list" id="positions-list"></div>
     </section>
 
+    <!-- Open positions as the client reported them on one day. Shown for monthly-figures accounts; never live. -->
+    <section id="tab-possnap" class="pd-sec" hidden>
+      <div class="pd-sec-head"><h2 class="pd-h2">Open positions <span class="pd-tag" id="possnap-asof"></span></h2><span class="pd-total" id="possnap-total"></span></div>
+      <div class="pd-table-wrap"><table class="pd-table pd-pos"><thead><tr><th>Coin</th><th>Side</th><th>Size</th><th>Value</th><th>Entry</th><th>Price then</th><th>Result</th></tr></thead><tbody id="possnap-body"></tbody></table></div>
+    </section>
+
     <section id="tab-statements" class="pd-sec">
       <div class="pd-sec-head"><h2 class="pd-h2">Statements</h2></div>
       <div class="statements-list pd-list" id="statements-list"></div>
@@ -822,7 +839,7 @@ function _abPreviewOr(fallback){
       window._abPreview=true;
       document.getElementById('dashboard-screen').classList.add('pd-preview');
       showDashboard({id:c.id,firstName:parts[0],lastName:parts.slice(1).join(' '),primaryEmailAddress:{emailAddress:''},createdAt:c.created_at,unsafeMetadata:{},
-        publicMetadata:{exchange:c.exchange==='bybit'?'manual':c.exchange,data_mode:c.data_mode,initial_capital:c.initial_capital,start_date:c.start_date,manual_snapshots:c.manual_snapshots,risk_level:c.risk_level,modeled_path:c.modeled_path,hl_address:c.hl_address}});
+        publicMetadata:{exchange:c.exchange==='bybit'?'manual':c.exchange,data_mode:c.data_mode,initial_capital:c.initial_capital,start_date:c.start_date,manual_snapshots:c.manual_snapshots,positions_snapshot:c.positions_snapshot,risk_level:c.risk_level,modeled_path:c.modeled_path,hl_address:c.hl_address}});
     }).catch(function(){fallback();});
 }
 // Finish a signIn once Clerk returns status:'complete'
@@ -1809,8 +1826,25 @@ function _modeledPath(base,start,realSnaps,seedStr){
   });
   return pts;
 }
+function renderPositionsSnapshot(m){
+  var sec=document.getElementById('tab-possnap'),ps=m&&m.positions_snapshot,ok=!!(ps&&Array.isArray(ps.rows)&&ps.rows.length);
+  document.getElementById('dashboard-screen').classList.toggle('pd-has-pos',ok);
+  if(!sec)return; sec.hidden=!ok; if(!ok)return;
+  var n=function(v){v=+v;var d=v>=1000?(v%1?2:0):v>=1?2:v>=0.01?4:6;return v.toLocaleString('en-US',{minimumFractionDigits:d>2?d:0,maximumFractionDigits:d});};
+  var total=0,html='';
+  ps.rows.slice().sort(function(a,b){return b[4]-a[4];}).forEach(function(r){
+    var coin=String(r[0]).replace(/[^A-Za-z0-9]/g,''),long_=r[1]==='L',lev=+r[2],pnl=+r[7],margin=(+r[5])*(+r[3])/(lev||1),roe=margin>0?pnl/margin*100:0;total+=pnl;
+    html+='<tr><td><b>'+coin+'</b> <i>'+lev+'x</i></td><td class="'+(long_?'pd-up':'pd-dn')+'">'+(long_?'Long':'Short')+'</td><td>'+n(r[3])+'</td><td>$'+Math.round(r[4]).toLocaleString()+'</td><td>'+n(r[5])+'</td><td>'+n(r[6])+'</td>'
+      +'<td class="'+(pnl>=0?'pd-up':'pd-dn')+'">'+(pnl>=0?'+':'−')+'$'+Math.abs(Math.round(pnl)).toLocaleString()+' <i>'+(roe>=0?'+':'−')+Math.abs(roe).toFixed(1)+'%</i></td></tr>';
+  });
+  document.getElementById('possnap-body').innerHTML=html;
+  var d=new Date(ps.as_of+'T12:00:00');
+  document.getElementById('possnap-asof').textContent='As of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  var t=document.getElementById('possnap-total');t.textContent=ps.rows.length+' positions · '+(total>=0?'+':'−')+'$'+Math.abs(Math.round(total)).toLocaleString()+' open result';t.className='pd-total '+(total>=0?'pd-up':'pd-dn');
+}
 function renderManualAccount(m){
   MANUAL_MODE=true;
+  renderPositionsSnapshot(m);
   var realSnaps=_manualSnapshots(m);
   var base=parseFloat(m.initial_capital)||0;
   var start=m.start_date?new Date(m.start_date+'T12:00:00'):(USER_CREATED_AT||new Date());

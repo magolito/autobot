@@ -107,6 +107,7 @@ exports.handler = async function(event) {
         data_mode:              meta.data_mode       || (exchange === 'bybit' ? 'manual' : 'live'),
         start_date:             meta.start_date      || null,
         manual_snapshots:       Array.isArray(meta.manual_snapshots) ? meta.manual_snapshots : [],
+        positions_snapshot:     (meta.positions_snapshot && Array.isArray(meta.positions_snapshot.rows)) ? meta.positions_snapshot : null,
         archived:               meta.archived === true,
         modeled_path:           meta.modeled_path === true,
         created_at:             user.created_at,

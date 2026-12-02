@@ -1,6 +1,6 @@
 var auth = require('../lib/auth');
 
-var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot', 'set_archived', 'set_modeled'];
+var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot', 'set_archived', 'set_modeled', 'set_positions'];
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function money(v) { var n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
 
@@ -92,6 +92,25 @@ exports.handler = async function(event) {
     // dashboard fills the months between reported balances from the reference curve, labelled as modeled.
     if (action === 'set_archived') updatedPublic.archived = body.archived === true;
     if (action === 'set_modeled') updatedPublic.modeled_path = body.modeled === true;
+    // Positions snapshot: open positions as the client reported them on a given day (never live).
+    // rows: [coin, 'L'|'S', leverage, size, value, entry, mark, pnl]. An empty list clears it.
+    if (action === 'set_positions') {
+      var rows = Array.isArray(body.rows) ? body.rows : [];
+      if (rows.length > 60) return auth.jsonResponse(400, { error: 'Too many positions (60 at most).' });
+      if (!rows.length) { delete updatedPublic.positions_snapshot; }
+      else {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.as_of || ''))) return auth.jsonResponse(400, { error: 'Pick the date of the snapshot.' });
+        var clean = [];
+        for (var ri = 0; ri < rows.length; ri++) {
+          var r = rows[ri];
+          if (!Array.isArray(r) || r.length !== 8 || !/^[A-Za-z0-9]{1,12}$/.test(String(r[0])) || (r[1] !== 'L' && r[1] !== 'S')) return auth.jsonResponse(400, { error: 'Line ' + (ri + 1) + ' is not in the expected format.' });
+          var nums = r.slice(2).map(Number);
+          if (nums.some(function (n) { return !isFinite(n); }) || nums[0] <= 0 || nums[0] > 200 || nums[1] <= 0 || nums[3] <= 0 || nums[4] <= 0) return auth.jsonResponse(400, { error: 'Line ' + (ri + 1) + ' has a number that does not make sense.' });
+          clean.push([String(r[0]).toUpperCase(), r[1]].concat(nums));
+        }
+        updatedPublic.positions_snapshot = { as_of: body.as_of, rows: clean };
+      }
+    }
     if (action === 'set_manual_base') {
       updatedPublic.initial_capital = baseCap;
       updatedPublic.start_date = startDate;
@@ -123,6 +142,7 @@ exports.handler = async function(event) {
       initial_capital: updated.public_metadata.initial_capital,
       start_date: updated.public_metadata.start_date,
       manual_snapshots: updated.public_metadata.manual_snapshots || [],
+      positions_snapshot: updated.public_metadata.positions_snapshot || null,
       archived: updated.public_metadata.archived === true,
       modeled_path: updated.public_metadata.modeled_path === true,
       resolved_at: resolvedAt
