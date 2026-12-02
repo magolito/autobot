@@ -898,6 +898,10 @@ nav{
   nav,.mobile-menu{background:rgba(245,244,240,0.97)}
   .step,.how-signup,.calc-teaser-panel,.faq-item,.contact-form{background:#141412;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+.nav-lang{border:1px solid rgba(14,14,12,.18);border-radius:999px;padding:7px 14px;font-size:13px;line-height:1;color:#0e0e0c;text-decoration:none;white-space:nowrap}
+.nav-lang:hover{background:rgba(14,14,12,.06)}
+.nav-lang-m{display:none;margin-left:auto;margin-right:10px}
+@media(max-width:768px){.nav-lang-m{display:inline-block}}
 </style>
 </head>
 <body>
@@ -908,9 +912,10 @@ nav{
     <a href="results.html" class="nav-link">Client results</a>
     <a href="plans.html" class="nav-link">Plans</a>
     <a href="login.html" class="nav-link">Client login</a>
-    <a href="?lang=es" class="nav-link" data-lang-switch hreflang="es" lang="es" aria-label="Ver en español">ES</a>
+    <a href="?lang=es" class="nav-lang" data-lang-switch="long" hreflang="es" lang="es">Español</a>
     <a href="#contact" class="nav-cta">Start Investing</a>
   </div>
+  <a href="?lang=es" class="nav-lang nav-lang-m" data-lang-switch="long" hreflang="es" lang="es">Español</a>
   <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
