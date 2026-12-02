@@ -416,6 +416,7 @@ nav{background:var(--nav)!important}
           <div class="modal-stat-label">Risk Level</div>
           <div class="modal-stat-value" id="modal-risk">—</div>
           <div class="modal-stat-sub" id="modal-risk-sub">—</div>
+          <div class="pv-hide" style="display:flex;gap:6px;margin-top:8px"><input type="number" id="modal-risk-input" min="0" max="100" step="5" aria-label="Risk level %" style="width:74px;padding:6px 8px;background:var(--field);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-size:0.84em;font-family:inherit"><button type="button" class="nav-btn" onclick="saveRisk()">Set</button></div>
         </div>
       </div>
 
@@ -905,6 +906,7 @@ function openModal(index) {
   document.getElementById('modal-risk').textContent = risk + '%';
   document.getElementById('modal-risk').style.color = risk<=25?'var(--green)':risk<=50?'var(--cyan)':risk<=75?'var(--gold)':'var(--red)';
   document.getElementById('modal-risk-sub').textContent = getRiskLabel(risk);
+  document.getElementById('modal-risk-input').value = risk;
   document.getElementById('modal-wallet').textContent = isBybit ? ('Bybit UTA · ' + (c.email || c.id)) : (c.hl_address || 'Tracked by monthly figures');
 
   // API key expiry
@@ -1132,6 +1134,14 @@ function createClient(){
 function setClientFlag(c, payload){
   return authFetch('/.netlify/functions/update-client', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ userId: c.id }, payload)) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); return j; }); });
+}
+function saveRisk(){
+  var c=currentModalClient(); if(!c) return;
+  var v=Number(document.getElementById('modal-risk-input').value);
+  if(!isFinite(v)||v<0||v>100){ mfMsg('Risk level must be 0–100.', false); return; }
+  setClientFlag(c, { action:'set_risk', risk_level: v })
+    .then(function(){ c.risk_level=v; mfMsg('Risk level set to '+v+'%.', true); loadClients(); document.getElementById('modal-risk').textContent=v+'%'; document.getElementById('modal-risk-sub').textContent=getRiskLabel(v); })
+    .catch(function(e){ mfMsg(e.message, false); });
 }
 function saveModeled(on){
   var c=currentModalClient(); if(!c) return;

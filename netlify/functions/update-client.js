@@ -1,6 +1,6 @@
 var auth = require('../lib/auth');
 
-var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot', 'set_archived', 'set_modeled', 'set_positions'];
+var ACTIONS = ['approve', 'reject', 'update_expiry', 'clear_pending_key', 'set_manual_base', 'add_snapshot', 'delete_snapshot', 'set_archived', 'set_modeled', 'set_positions', 'set_risk'];
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function money(v) { var n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
 
@@ -28,6 +28,10 @@ exports.handler = async function(event) {
     }
     if (ACTIONS.indexOf(action) === -1) {
       return auth.jsonResponse(400, { error: 'Unknown action.' });
+    }
+    if (action === 'set_risk') {
+      newRisk = Number(newRisk);
+      if (!isFinite(newRisk) || newRisk < 0 || newRisk > 100) return auth.jsonResponse(400, { error: 'risk_level must be 0–100.' });
     }
     if (action === 'approve' && newRisk !== undefined) {
       newRisk = Number(newRisk);
@@ -87,6 +91,7 @@ exports.handler = async function(event) {
       });
       if (action === 'approve' && newRisk !== undefined) updatedPublic.risk_level = newRisk;
     }
+    if (action === 'set_risk') updatedPublic.risk_level = newRisk;
     if (action === 'update_expiry') updatedPublic.hl_api_key_expiry = expiryDate;
     // Archived accounts stay in Clerk but are left out of the admin list. Modeled path: the client's
     // dashboard fills the months between reported balances from the reference curve, labelled as modeled.
