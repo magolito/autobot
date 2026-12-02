@@ -786,7 +786,7 @@ html.dk footer{margin-top:0;}
 
     <!-- Open positions as the client reported them on one day. Shown for monthly-figures accounts; never live. -->
     <section id="tab-possnap" class="pd-sec" hidden>
-      <div class="pd-sec-head"><h2 class="pd-h2">Open positions <span class="pd-tag" id="possnap-asof"></span></h2><span class="pd-total" id="possnap-total"></span></div>
+      <div class="pd-sec-head"><h2 class="pd-h2">Reported positions <span class="pd-tag" id="possnap-asof"></span></h2><span class="pd-total" id="possnap-total"></span></div>
       <div class="pd-table-wrap"><table class="pd-table pd-pos"><thead><tr><th>Coin</th><th>Side</th><th>Size</th><th>Value</th><th>Entry</th><th>Price then</th><th>Result</th></tr></thead><tbody id="possnap-body"></tbody></table></div>
     </section>
 
@@ -1839,8 +1839,9 @@ function renderPositionsSnapshot(m){
   });
   document.getElementById('possnap-body').innerHTML=html;
   var d=new Date(ps.as_of+'T12:00:00');
-  document.getElementById('possnap-asof').textContent='As of '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  var t=document.getElementById('possnap-total');t.textContent=ps.rows.length+' positions · '+(total>=0?'+':'−')+'$'+Math.abs(Math.round(total)).toLocaleString()+' open result';t.className='pd-total '+(total>=0?'pd-up':'pd-dn');
+  // a snapshot dated the 1st means only the month is known
+  document.getElementById('possnap-asof').textContent='Reported '+d.toLocaleDateString('en-US',d.getDate()===1?{month:'short',year:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
+  var t=document.getElementById('possnap-total');t.textContent=ps.rows.length+' positions · '+(total>=0?'+':'−')+'$'+Math.abs(Math.round(total)).toLocaleString()+' result that day';t.className='pd-total '+(total>=0?'pd-up':'pd-dn');
 }
 function renderManualAccount(m){
   MANUAL_MODE=true;
