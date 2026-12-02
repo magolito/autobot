@@ -556,6 +556,8 @@ html.dk footer{margin-top:0;}
 
 .pd-pos td,.pd-pos th{white-space:nowrap;font-variant-numeric:tabular-nums;}
 .pd-pos td i{font-style:normal;color:var(--gray);font-size:.88em;margin-left:4px;}
+/* longs and gains green, shorts and losses red (the table's own text colour was winning) */
+.pd-pos td.pd-up{color:#4ade80;}.pd-pos td.pd-dn{color:#f0776b;}
 .pd-pos td.pd-up i,.pd-pos td.pd-dn i{color:inherit;opacity:.75;}
 .pd-pos td:nth-child(n+3),.pd-pos th:nth-child(n+3){text-align:right;}
 #tab-possnap[hidden]{display:none!important;}
