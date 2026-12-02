@@ -445,6 +445,14 @@ nav{background:rgba(242,241,237,.94)!important}
           <input type="checkbox" id="mf-modeled" onchange="saveModeled(this.checked)" style="margin-top:3px">
           <span>Fill the months between updates with AutoBot's modeled path. The client's dashboard marks those months as modeled; statements keep only the figures you entered.</span>
         </label>
+        <details class="pv-hide" style="margin:2px 0 10px;font-size:0.8em">
+          <summary style="cursor:pointer;color:var(--muted2)">Open positions snapshot <span id="ps-state"></span></summary>
+          <div style="margin-top:8px;color:var(--muted2);line-height:1.5">One position per line: <code>COIN, L or S, leverage, size, value, entry, price, result</code>. Shown on their dashboard with the date, never as live.</div>
+          <textarea id="ps-rows" rows="6" spellcheck="false" style="width:100%;margin-top:8px;font-family:monospace;font-size:12px;padding:8px;border:1px solid var(--border);border-radius:7px" placeholder="BTC, S, 20, 0.99184, 66563.37, 86133, 67111, 18866.48"></textarea>
+          <div class="mf-row" style="margin-top:8px"><label>Snapshot date<input type="date" id="ps-date"></label>
+            <button type="button" class="mf-btn mf-primary" onclick="savePositions(false)">Save positions</button>
+            <button type="button" class="mf-btn" onclick="savePositions(true)">Clear</button></div>
+        </details>
         <div id="mf-result" style="display:none;margin:4px 0 10px;font-size:0.8em;padding:8px 12px;border-radius:7px"></div>
         <div id="mf-list"></div>
       </div>
@@ -914,6 +922,10 @@ function openModal(index) {
 
   document.getElementById('modal-dash-link').onclick = function(){ window.open('dashboard.html?client=' + encodeURIComponent(c.id), '_blank'); };
   document.getElementById('mf-modeled').checked = !!c.modeled_path;
+  var ps = c.positions_snapshot;
+  document.getElementById('ps-rows').value = ps ? ps.rows.map(function(r){ return r.join(', '); }).join('\n') : '';
+  document.getElementById('ps-date').value = ps ? ps.as_of : '';
+  document.getElementById('ps-state').textContent = ps ? '· ' + ps.rows.length + ' saved, ' + ps.as_of : '';
   var extBtn = document.getElementById('modal-hl-link');
   extBtn.style.display = (isBybit || c.hl_address) ? '' : 'none';
   if (isBybit) {
@@ -1107,6 +1119,19 @@ function saveModeled(on){
   setClientFlag(c, { action:'set_modeled', modeled: !!on })
     .then(function(){ c.modeled_path=!!on; mfMsg(on ? 'Modeled path on. Their dashboard marks those months as modeled.' : 'Modeled path off.', true); })
     .catch(function(e){ document.getElementById('mf-modeled').checked=!on; mfMsg(e.message, false); });
+}
+function savePositions(clear){
+  var c=currentModalClient(); if(!c) return;
+  var rows = clear ? [] : document.getElementById('ps-rows').value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+    var p=l.split(',').map(function(x){ return x.trim(); });
+    return [p[0], (p[1]||'').toUpperCase().charAt(0)].concat(p.slice(2).map(function(x){ return parseFloat(x.replace(/[$\s]/g,'')); }));
+  });
+  setClientFlag(c, { action:'set_positions', rows: rows, as_of: document.getElementById('ps-date').value })
+    .then(function(j){ c.positions_snapshot = j.positions_snapshot || null;
+      document.getElementById('ps-state').textContent = c.positions_snapshot ? '· ' + c.positions_snapshot.rows.length + ' saved, ' + c.positions_snapshot.as_of : '';
+      if(clear) document.getElementById('ps-rows').value='';
+      mfMsg(clear ? 'Positions cleared.' : 'Positions saved. Their dashboard shows them with the date.', true); })
+    .catch(function(e){ mfMsg(e.message, false); });
 }
 function archiveClient(on, id){
   var c = id ? _archived.filter(function(x){ return x.id===id; })[0] : currentModalClient(); if(!c) return;
