@@ -198,3 +198,12 @@ sup.fn a { color: inherit; text-decoration: none; opacity: .6; }
 .sx-row.is-price { border-top: 1px solid var(--black); }
 .sx-row.is-price > span { font-family: 'DM Sans', sans-serif; font-size: 17px; font-weight: 500; color: var(--black); }
 .sx-row.is-price .sx-k { font-weight: 400; color: var(--gray-mid); font-size: 15px; }
+
+/* Mobile pass: prices come right after the intro, before the long comparison */
+@media (max-width: 768px) {
+  .pl-wrap { display: flex; flex-direction: column; }
+  .pl-wrap > .ai { order: 1; }
+  .pl-wrap > .pl-sec[aria-labelledby="pick"] { order: 2; }
+  .pl-wrap > .pl-sec[aria-labelledby="diff"] { order: 3; }
+  .pl-wrap > .pl-sec[aria-labelledby="sig"] { order: 4; }
+}
