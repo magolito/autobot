@@ -903,10 +903,6 @@ nav{
 .nav-lang-m{display:none;margin-left:auto;margin-right:10px}
 @media(max-width:768px){.nav-lang-m{display:inline-block}}
 
-.engine-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;margin:26px auto 22px}
-.engine-rule{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.86);background:rgba(255,255,255,.03);text-align:left}
-.engine-rule span{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:rgba(216,201,163,.8);margin-bottom:8px}
-@media(max-width:900px){.engine-rules{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -952,11 +948,6 @@ nav{
 <!-- ENGINE SCHEMATIC — circuit-style pipeline, inspired by dark trading-infra diagrams -->
 <section class="engine" id="engine">
   <div class="engine-title fade-up">How AutoBot works.<span class="engine-cursor"></span></div>
-  <div class="engine-rules fade-up">
-    <div class="engine-rule"><span>01</span>It follows the market's trend, up and down.</div>
-    <div class="engine-rule"><span>02</span>It enters in small parts and adds with each confirmation.</div>
-    <div class="engine-rule"><span>03</span>It takes profit in parts and cuts back when the trend changes.</div>
-  </div>
   <p class="engine-lede fade-up">Below is an example of one trade moving through its four steps.</p>
 
   <div class="engine-subrow-label first fade-up"><span class="engine-step-no">01</span>What it watches</div>
