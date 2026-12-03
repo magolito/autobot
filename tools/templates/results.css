@@ -266,3 +266,7 @@
 .rx-risk { margin: 18px 64px 26px; font-size: 13px; line-height: 1.5; color: rgba(14,14,12,.55); max-width: 720px; }
 @media (max-width: 1024px) and (min-width: 769px) { .rx-risk { margin-left: 40px; margin-right: 40px; } }
 @media (max-width: 768px) { .rx-risk { margin: 14px 24px 22px; } }
+
+.notes-p { margin: 12px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--gray); }
+.slope-cap { margin: 10px 0 0; font-size: 12.5px; color: var(--gray); }
+.row-risk { font-size: 12.5px; }

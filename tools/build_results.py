@@ -47,7 +47,7 @@ for c in sorted(C,key=lambda c:-c['gain']):
     right.append(f'<button type="button" class="shot-btn" data-dash="{c["id"]}">View dashboard</button>')
     rows.append(f'''    <details class="row" id="client-{c["id"]}" data-id="{c["id"]}" data-gain="{c["gain"]}" data-size="{c["end"]}" data-total="{c["total"]}" data-months="{c["months"]}" data-ex="{' '.join(x.lower() for x in c['exs'])}" style="--m:{round(c['mult']/max_mult,4)}">
       <summary>
-        <span><span class="row-name">{e(c["name"])}</span>{"<span class=\"row-meta\"><span class=\"founder\">Owner’s account</span></span>" if c.get("founder") else ""}{f"<span class=\"row-meta\"><span class=\"founder\">{c['wnote']}</span></span>" if c["wnote"] else ""}</span>
+        <span><span class="row-name">{e(c["name"])}</span>{"<span class=\"row-meta\"><span class=\"founder\">Owner’s account</span></span>" if c.get("founder") else ""}{f"<span class=\"row-meta\"><span class=\"founder\">{c['wnote']}</span></span>" if c["wnote"] else ""}{f"<span class=\"row-meta row-risk\">{e(c['risk'])}</span>" if c.get("risk") else ""}</span>
         <span class="num n-start">{money(c["start"])}</span>
         <span class="num n-end" data-from="{k(c["start"])}">{money(c["end"])}</span>
         <span class="num gain">+{c["gain"]}%</span>
@@ -73,13 +73,14 @@ main=f'''<header class="page-header rx-hero">
   <div class="rx-stat"><span class="rx-k" data-scramble>Combined gain</span><b class="rx-v up" data-count="{tot_g}" data-fmt="pct">+{tot_g}%</b></div>
   <div class="rx-stat"><span class="rx-k" data-scramble>Average time</span><b class="rx-v" data-count="{avg_m}" data-fmt="mo">{avg_m} months</b></div>
 </section>
-<p class="rx-risk">Results vary by account. Some accounts have experienced drawdowns (the largest shown on Manuel Avila's account is 11.2% from peak).</p>
+<p class="rx-risk">Results vary by account. The largest drawdown shown on an individual account (owner’s) is 11.2% from peak.</p>
 
 <figure class="slope" id="slope">
   <svg class="slope-svg" id="slope-svg" role="img" aria-labelledby="slope-title slope-desc">
     <title id="slope-title">Each client's account, from starting amount to @@ASOF@@ value</title>
     <desc id="slope-desc">{e('; '.join(f"{c['name']}: {money(c['start'])} to {money(c['end'])}, +{c['gain']}%" for c in C))}.</desc>
   </svg>
+  <figcaption class="slope-cap">Each line shows starting capital to @@ASOFMONTH@@ value. Paths between points are not shown.</figcaption>
 </figure>
 
 <figure class="pull rx-quotes" id="rx-quotes" aria-roledescription="carousel">
@@ -316,11 +317,7 @@ head = head.replace('Real, verified AutoBot client results — live account scre
 head = head.replace('Real, verified client results from real exchange accounts.', 'What AutoBot clients invested, and what their accounts held in @@ASOF@@. Shared with their consent.')
 tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
-  <ol>
-    <li>Figures are as of @@ASOFLONG@@ and shown with each client's consent. Manuel Avila's own account is included and labelled.</li>
-    <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
-    <li>Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
-  </ol>
+  <p class="notes-p">Figures as of @@ASOFLONG@@. Gain includes withdrawals. Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</p>
 </section>
 
 ''', 1)
@@ -328,6 +325,8 @@ out = head + css + '\n</style>\n</head>\n<body>\n\n' + nav + main + tail + dialo
 out = out.replace('@@MOTION@@', (TPL / 'motion.js').read_text(encoding='utf-8'))
 who = '%s client%s' % (word(N_CLIENTS), '' if N_CLIENTS == 1 else 's') + (' and Manuel Avila' if N_FOUNDER else '')
 out = out.replace('@@WORDS@@', json.dumps(WORDS)).replace('@@ALLLABEL@@', ALL_LABEL).replace('@@WHO@@', who)
+import datetime as _dt
+out = out.replace('@@ASOFMONTH@@', _dt.date.fromisoformat(_data['as_of']).strftime('%B %Y'))
 out = out.replace('@@ASOF@@', ASOF).replace('@@ASOFLONG@@', ASOF_LONG)
 (ROOT / 'results.html').write_text(out, encoding='utf-8')
 print('written', len(out), 'bytes; totals', tot_s, tot_e, tot_g)
