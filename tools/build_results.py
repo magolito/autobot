@@ -316,7 +316,7 @@ head = head.replace('Real, verified client results from real exchange accounts.'
 tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
   <ol>
-    <li>Figures are as of @@ASOFLONG@@ and shown with each client's consent. The founder's account is included and labelled.</li>
+    <li>Figures are as of @@ASOFLONG@@ and shown with each client's consent. Manuel Avila's own account is included and labelled.</li>
     <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
     <li>Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.</li>
     <li>Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
@@ -326,7 +326,7 @@ tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labell
 ''', 1)
 out = head + css + '\n</style>\n</head>\n<body>\n\n' + nav + main + tail + dialog + js + menu_js
 out = out.replace('@@MOTION@@', (TPL / 'motion.js').read_text(encoding='utf-8'))
-who = '%s client%s' % (word(N_CLIENTS), '' if N_CLIENTS == 1 else 's') + (' and our founder' if N_FOUNDER else '')
+who = '%s client%s' % (word(N_CLIENTS), '' if N_CLIENTS == 1 else 's') + (' and Manuel Avila' if N_FOUNDER else '')
 out = out.replace('@@WORDS@@', json.dumps(WORDS)).replace('@@ALLLABEL@@', ALL_LABEL).replace('@@WHO@@', who)
 out = out.replace('@@ASOF@@', ASOF).replace('@@ASOFLONG@@', ASOF_LONG)
 (ROOT / 'results.html').write_text(out, encoding='utf-8')

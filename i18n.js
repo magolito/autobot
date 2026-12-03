@@ -35,7 +35,7 @@
     'It enters in small parts and adds with each confirmation.': 'Entra de a poco y suma con cada confirmación.',
     'It takes profit in parts and cuts back when the trend changes.': 'Toma ganancias por partes y reduce si la tendencia cambia.',
     'Below is an example of one trade moving through its four steps.': 'Abajo, un ejemplo de una operación pasando por sus cuatro pasos.',
-    "The founder's own account": 'La cuenta del fundador',
+    "Manuel Avila's account": 'La cuenta de Manuel Avila',
     'Invested': 'Invertido',
     'Value Dec 2026': 'Valor dic 2026',
     'Below its 180-day high': 'Bajo su máximo de 180 días',
@@ -397,7 +397,7 @@
   function months(n) { return n + (String(n) === '1' ? ' mes' : ' meses'); }
   function exch(s) { return s.replace(' and ', ' y '); }
   function num(w) { return NUM[w] || w; }
-  var OWNER_NOTE = /^Our founder runs his own money with AutoBot\. Started with (\$[\d,]+) in (\w{3}) (\d{4}) and added (\$[\d,]+) after (\d+) months; the gain is measured on the full (\$[\d,]+) invested\.$/;
+  var OWNER_NOTE = /^Manuel Avila runs his own money with AutoBot\. Started with (\$[\d,]+) in (\w{3}) (\d{4}) and added (\$[\d,]+) after (\d+) months; the gain is measured on the full (\$[\d,]+) invested\.$/;
 
   /* Text that carries numbers, names or dates. First match wins. */
   var RULES = [
@@ -410,7 +410,7 @@
       return m[5] ? out + ' ' + translate(m[5]) : out;
     }],
     [OWNER_NOTE, function (m) {
-      return 'Nuestro fundador opera su propio dinero con AutoBot. Empezó con ' + m[1] + ' en ' + my(m[2], m[3]) + ' y agregó ' + m[4] + ' después de ' + months(m[5]) + '; la ganancia se mide sobre el total de ' + m[6] + ' invertidos.';
+      return 'Manuel Avila opera su propio dinero con AutoBot. Empezó con ' + m[1] + ' en ' + my(m[2], m[3]) + ' y agregó ' + m[4] + ' después de ' + months(m[5]) + '; la ganancia se mide sobre el total de ' + m[6] + ' invertidos.';
     }],
     [new RegExp('^(.+), ' + MON + ' (\\d{4}) to ' + MON + ' (\\d{4}), (\\d+) months(?:\\. (\\$[\\d,]+) to start, (\\$[\\d,]+) added after (\\d+) months)?(?:\\. (Withdrew .+))?$'), function (m) {
       var out = exch(m[1]) + ', de ' + my(m[2], m[3]) + ' a ' + my(m[4], m[5]) + ', ' + months(m[6]);
@@ -424,8 +424,8 @@
     [/^(.+) \(owner\)$/, function (m) { return m[1] + ' (dueño)'; }],
     [/^All (\w+) accounts$/, function (m) { return 'Las ' + num(m[1]) + ' cuentas'; }],
     [/^These (\w+) accounts$/, function (m) { return 'Estas ' + num(m[1]) + ' cuentas'; }],
-    [/^Figures are as of (\w+) (\d{1,2}), (\d{4}) and shown with each client's consent\. The founder's account is included and labelled\.$/, function (m) {
-      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + ' y mostradas con el consentimiento de cada cliente. La cuenta del fundador está incluida e identificada. Los testimonios están traducidos del inglés.';
+    [/^Figures are as of (\w+) (\d{1,2}), (\d{4}) and shown with each client's consent\. Manuel Avila's own account is included and labelled\.$/, function (m) {
+      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + ' y mostradas con el consentimiento de cada cliente. La cuenta propia de Manuel Avila está incluida e identificada. Los testimonios están traducidos del inglés.';
     }],
     [new RegExp("^Each client's account, from starting amount to " + MON + ' (\\d{4}) value$'), function (m) { return 'La cuenta de cada cliente, del monto inicial al valor de ' + my(m[1], m[2]); }],
     [/^(.+): (\$[\d,]+) to (\$[\d,]+), \+[\d.]+%(; .+: \$[\d,]+ to \$[\d,]+, \+[\d.]+%)*\.$/, function (m) { return m[0].replace(/ to \$/g, ' a $'); }],
