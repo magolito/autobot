@@ -20,6 +20,7 @@
 <meta name="twitter:image" content="https://autobot.trading/og-image.jpg">
 <script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -983,6 +984,13 @@ nav{
   footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(min-width:769px){.engine-dots{display:none}}
+
+/* ── Performance ── */
+.engine.is-off *,.engine.is-off *::before,.engine.is-off *::after{animation-play-state:paused!important}
+@media(max-width:768px){
+  /* blurred glass is expensive to scroll on phones; solid panels look the same on the dark background */
+  .engine-panel,.faq-item,.contact-form,.mobile-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>
@@ -1248,6 +1256,8 @@ window.addEventListener('load',function(){
   (function(){
     const canvas = document.getElementById('trading-canvas');
     if(!canvas) return;
+    // Phones skip it: a full-screen canvas redrawn every frame costs battery and scroll smoothness for a barely visible effect.
+    if (matchMedia('(max-width:768px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches){ canvas.style.display='none'; return; }
     const ctx = canvas.getContext('2d');
     function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
     resize();
@@ -1268,8 +1278,11 @@ window.addEventListener('load',function(){
         ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
         ctx.fillStyle=`rgba(${COLOR},${p.a})`; ctx.fill();
       });
-      requestAnimationFrame(frame);
+      // it is fully faded out after 60% of the first screen, so stop drawing until the visitor scrolls back up
+      if (window.scrollY < window.innerHeight * 0.6) requestAnimationFrame(frame); else looping = false;
     }
+    let looping = true;
+    window.addEventListener('scroll', () => { if (!looping && window.scrollY < window.innerHeight * 0.6){ looping = true; requestAnimationFrame(frame); } }, {passive:true});
     requestAnimationFrame(frame);
   })();
 
@@ -1377,6 +1390,7 @@ window.addEventListener('load',function(){
       last = now;
       requestAnimationFrame(frame);
     }
+    if (!canvas.offsetWidth) return;      // hidden on phones: nothing to draw
     if (still){ t = 2.4; draw(); window.addEventListener('resize', draw, {passive:true}); }
     else requestAnimationFrame(frame);
   })();
@@ -1434,7 +1448,8 @@ function handleSubmit(e){
     var past = hero.getBoundingClientRect().bottom < 80, inForm = c.top < innerHeight - 120 && c.bottom > 120;
     cta.classList.toggle('show', mq.matches && past && !inForm && !(menu && menu.classList.contains('open')));
   }
-  addEventListener('scroll', place, {passive:true}); addEventListener('resize', place); place();
+  var queued = false, later = function(){ if (queued) return; queued = true; requestAnimationFrame(function(){ queued = false; place(); }); };
+  addEventListener('scroll', later, {passive:true}); addEventListener('resize', later); place();
   var mm = document.getElementById('mobile-menu'); if (mm) new MutationObserver(place).observe(mm, {attributes:true, attributeFilter:['class']});
 
   var row = document.querySelector('.engine-row'); if (!row) return;
@@ -1481,7 +1496,10 @@ function handleSubmit(e){
     if (eth) setPrice(ethEl, eth, 0);
     if (sol) setPrice(solEl, sol, 2);
   }
-  loadMids(); setInterval(loadMids, 20000);
+  let priceOn = false;
+  const engSec = document.getElementById('engine');
+  if (engSec && 'IntersectionObserver' in window) new IntersectionObserver(es => { const was = priceOn; priceOn = es[0].isIntersecting; if (priceOn && !was) loadMids(); }, {rootMargin:'200px'}).observe(engSec); else { priceOn = true; loadMids(); }
+  setInterval(() => { if (priceOn && !document.hidden) loadMids(); }, 20000);
   function setPrice(el, val, decimals){
     const up = Math.random() > 0.45;
     el.textContent = '$' + val.toLocaleString(undefined,{minimumFractionDigits:decimals, maximumFractionDigits:decimals});
@@ -1490,7 +1508,7 @@ function handleSubmit(e){
     el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
   }
   setInterval(() => {
-    if (!btc) return;
+    if (!btc || !priceOn || document.hidden) return;
     btc *= 1 + (Math.random()-0.5) * 0.0004;
     eth *= 1 + (Math.random()-0.5) * 0.0005;
     sol *= 1 + (Math.random()-0.5) * 0.0006;
@@ -1657,8 +1675,8 @@ function handleSubmit(e){
   // Only runs while the section is on screen; people who ask for less motion get the finished still.
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let bg = null;
-  function start(){ if (running || calm) return; running = true; pulse.start(); bg = setInterval(tick, 2600); later(runTrade, 600); }
-  function stop(){ running = false; pulse.stop(); clearInterval(bg); timers.forEach(clearTimeout); timers = []; }
+  function start(){ if (running || calm) return; running = true; sec.classList.remove('is-off'); pulse.start(); bg = setInterval(tick, 2600); later(runTrade, 600); }
+  function stop(){ running = false; sec.classList.add('is-off'); pulse.stop(); clearInterval(bg); timers.forEach(clearTimeout); timers = []; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), {threshold: 0.15}).observe(sec);
   } else start();
