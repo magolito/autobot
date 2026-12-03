@@ -998,6 +998,21 @@ nav{
   /* blurred glass is expensive to scroll on phones; solid panels look the same on the dark background */
   .engine-panel,.faq-item,.contact-form,.mobile-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* ── Hero with the short headline: line, button, even gaps ── */
+.hero h1{margin-bottom:0;text-wrap:balance}
+.hero-row{display:flex;flex-direction:column;align-items:flex-start;gap:34px;border-top:none;padding-top:0;margin-top:30px}
+.hero-sub{font-size:21px;line-height:1.45;font-weight:400;max-width:none;color:var(--gray-mid)}
+.hero-sub-2{color:var(--black)}
+@media(max-width:768px){
+  .hero{padding-top:124px;padding-bottom:60px}
+  .hero h1{font-size:clamp(40px,12vw,54px);line-height:1.02;letter-spacing:-0.025em}
+  .hero-row{margin-top:22px;gap:28px;width:100%}
+  .hero-sub{font-size:17px;line-height:1.5}
+  .hero-sub-2{display:block}
+  .hero-right{width:100%}
+  .hero .btn-primary{display:flex;width:100%;justify-content:center;box-sizing:border-box}
+}
 </style>
 </head>
 <body>
@@ -1030,7 +1045,7 @@ nav{
   <div class="hero-content">
     <h1 class="fade-up">Markets move.<br><em>It follows.</em></h1>
     <div class="hero-row fade-up">
-      <p class="hero-sub">Automated trading strategy.</p>
+      <p class="hero-sub">Automated trading strategy. <span class="hero-sub-2">24/7 on Hyperliquid, Bybit and Binance.</span></p>
       <div class="hero-right">
         <a href="#contact" class="btn-primary">Apply for a call →</a>
       </div>
