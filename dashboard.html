@@ -654,7 +654,7 @@ html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html
 </head>
 <body>
 
-<nav id="main-nav">
+<nav id="main-nav" style="display:none">
   <div class="nav-container">
     <a href="/" class="logo">
       <span class="pro-mark"><span class="pro-dot"></span>AutoBot</span>
@@ -667,7 +667,9 @@ html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html
   </div>
 </nav>
 
-<section id="login-screen" style="display:block;min-height:100vh;width:100%;background:#0b0b09;box-sizing:border-box;padding:90px 20px 60px;position:relative;z-index:10;">
+<div id="boot-screen" style="position:fixed;inset:0;background:#090908;display:flex;align-items:center;justify-content:center;z-index:5"><span class="pro-mark" style="font-size:20px;opacity:.75"><span class="pro-dot"></span>AutoBot</span></div>
+
+<section id="login-screen" style="display:none;min-height:100vh;width:100%;background:#0b0b09;box-sizing:border-box;padding:90px 20px 60px;position:relative;z-index:10;">
   <div style="max-width:420px;margin:0 auto;width:100%;">
     <div style="text-align:center;margin-bottom:28px;">
       <div style="display:flex;justify-content:center"><span class="pro-mark" style="font-size:22px"><span class="pro-dot"></span>AutoBot</span></div>
@@ -866,7 +868,7 @@ var trades=[],positions=[],monthlyData=[],statementsData=[],ALL_EQUITY=[],activi
 // Holds the in-progress Clerk signIn while we do email-code verification.
 // { attempt: SignInResource, stage: 'first'|'second', email: string, factor: {...} }
 var _abPendingSignIn=null;
-function initClerk(){if(typeof Clerk==='undefined'){setTimeout(initClerk,100);return;}Clerk.load().then(function(){if(Clerk.user){document.getElementById('login-screen').style.display='none';_abPreviewOr(function(){showDashboard(Clerk.user);});}}).catch(function(e){console.warn('Clerk:',e);});}
+function initClerk(){if(typeof Clerk==='undefined'){setTimeout(initClerk,100);return;}Clerk.load().then(function(){if(Clerk.user){document.getElementById('login-screen').style.display='none';_abPreviewOr(function(){showDashboard(Clerk.user);});}else{location.replace('login.html');}}).catch(function(e){console.warn('Clerk:',e);location.replace('login.html');});}
 // Presentation view. An admin can open dashboard.html?client=<user id> to show that client's dashboard
 // without signing in as them. The server only returns client data to admins; anyone else gets their own dashboard.
 function _abPreviewOr(fallback){
@@ -1029,8 +1031,9 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 function _wipeUserState(){MANUAL_MODE=false;MANUAL_WITHDRAWN=0;var _ds=document.getElementById('dashboard-screen');if(_ds)_ds.classList.remove('pd-manual');var _ag=document.querySelector('.analytics-grid');if(_ag)_ag.style.display='';document.querySelectorAll('.risk-stat-box').forEach(function(x){x.style.display='';});trades=[];positions=[];monthlyData=[];statementsData=[];ALL_EQUITY=[];activityLog=[];PORTFOLIO_VALUE=0;WIN_RATE=0;OPEN_POSITIONS=0;USER_CREATED_AT=null;INITIAL_CAPITAL=0;}
 function doLogout(){_wipeUserState();var ak=window._autobotUserKey||'';try{if(ak){/* keep per-user keys, just clear in-memory state */}}catch(e){}try{Clerk.signOut().then(function(){document.getElementById('dashboard-screen').style.display='none';document.getElementById('login-email').value='';document.getElementById('login-pw').value='';showLogin();});}catch(e){showLogin();}}
-function showLogin(){var _mn=document.getElementById('main-nav');if(_mn)_mn.style.display='';document.getElementById('login-screen').style.display='block';var _vs=document.getElementById('verify-screen');if(_vs)_vs.style.display='none';document.getElementById('dashboard-screen').style.display='none';_abPendingSignIn=null;}
+function showLogin(){location.replace('login.html');return;var _mn=document.getElementById('main-nav');if(_mn)_mn.style.display='';document.getElementById('login-screen').style.display='block';var _vs=document.getElementById('verify-screen');if(_vs)_vs.style.display='none';document.getElementById('dashboard-screen').style.display='none';_abPendingSignIn=null;}
 function showDashboard(u){
+  var _bs=document.getElementById('boot-screen');if(_bs)_bs.style.display='none';
   var _mn=document.getElementById('main-nav');if(_mn)_mn.style.display='none';
   document.getElementById('login-screen').style.display='none';
   var _vs=document.getElementById('verify-screen');if(_vs)_vs.style.display='none';
