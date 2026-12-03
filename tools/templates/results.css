@@ -262,3 +262,7 @@
 
 /* Mobile pass: one side margin for every block */
 @media (max-width: 768px) { .ledger { margin-left: 24px; margin-right: 24px; } .notes { margin-left: 24px; margin-right: 24px; } }
+
+.rx-risk { margin: 18px 64px 26px; font-size: 13px; line-height: 1.5; color: rgba(14,14,12,.55); max-width: 720px; }
+@media (max-width: 1024px) and (min-width: 769px) { .rx-risk { margin-left: 40px; margin-right: 40px; } }
+@media (max-width: 768px) { .rx-risk { margin: 14px 24px 22px; } }

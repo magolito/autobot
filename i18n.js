@@ -332,6 +332,10 @@
     'High-capital account.': 'Cuenta de alto capital.',
     'Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.':
       'La ganancia es el valor actual de la cuenta más los retiros, comparado con el total invertido, incluido cualquier dinero agregado después.',
+    'Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.':
+      'El rendimiento pasado no garantiza resultados futuros. Operar cripto implica un riesgo sustancial de pérdida. AutoBot no es asesoría de inversión.',
+    "Results vary by account. Some accounts have experienced drawdowns (the largest shown on Manuel Avila's account is 11.2% from peak).":
+      'Los resultados varían según la cuenta. Algunas cuentas han tenido caídas (la mayor, en la cuenta de Manuel Avila, es de 11.2% desde su punto más alto).',
     'Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.':
       'Los resultados varían según las condiciones del mercado, el capital, el plan y el nivel de riesgo que elige cada cliente. El rendimiento pasado no garantiza resultados futuros.',
     'Trading crypto involves substantial risk of loss. AutoBot is not investment advice.':

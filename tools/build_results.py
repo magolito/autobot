@@ -73,6 +73,7 @@ main=f'''<header class="page-header rx-hero">
   <div class="rx-stat"><span class="rx-k" data-scramble>Combined gain</span><b class="rx-v up" data-count="{tot_g}" data-fmt="pct">+{tot_g}%</b></div>
   <div class="rx-stat"><span class="rx-k" data-scramble>Average time</span><b class="rx-v" data-count="{avg_m}" data-fmt="mo">{avg_m} months</b></div>
 </section>
+<p class="rx-risk">Results vary by account. Some accounts have experienced drawdowns (the largest shown on Manuel Avila's account is 11.2% from peak).</p>
 
 <figure class="slope" id="slope">
   <svg class="slope-svg" id="slope-svg" role="img" aria-labelledby="slope-title slope-desc">
@@ -234,7 +235,7 @@ document.querySelectorAll('.sorter button').forEach(b => b.addEventListener('cli
         <div class="dash-stat"><span>Growth</span><b>${c.mult}×</b></div>
       </div>
       ${c.quote ? `<blockquote class="dash-quote">“${esc(c.quote)}”<cite>${esc(c.name)}</cite></blockquote>` : ''}
-      <div class="dash-foot"><span>Past performance does not guarantee future results.</span>${c.shot ? '<button type="button" class="dash-full" data-full>Full dashboard from May 2026</button>' : ''}</div>`;
+      <div class="dash-foot">${c.shot ? '<button type="button" class="dash-full" data-full>Full dashboard from May 2026</button>' : ''}</div>`;
     const full = card.querySelector('[data-full]');
     if (full) full.addEventListener('click', () => {
       full.remove();
@@ -318,8 +319,7 @@ tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labell
   <ol>
     <li>Figures are as of @@ASOFLONG@@ and shown with each client's consent. Manuel Avila's own account is included and labelled.</li>
     <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
-    <li>Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.</li>
-    <li>Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
+    <li>Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
   </ol>
 </section>
 
