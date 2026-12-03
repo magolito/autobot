@@ -390,7 +390,6 @@
 
   /* Whole elements (text with links or bold inside), matched by data-i18n="id". */
   var ES_HTML = {
-    'hero-sub': 'AutoBot es un bot de trading de cripto automático que sigue la tendencia 24/7 en tu propia cuenta de <strong>Bybit</strong>, <strong>Hyperliquid</strong> o <strong>Binance</strong>. Tus fondos nunca salen de tu exchange.',
     'step-plan': 'Elige <a href="plans.html" style="color:inherit">AutoBot o AutoBot Pro</a>. La estrategia ya está creada y la gestionamos nosotros: tú solo eliges qué versión la ejecuta.',
     'signup-text': '<b>¿Aún no tienes cuenta en un exchange?</b> Regístrate abajo con nuestro enlace de referido: es gratis y toma solo un par de minutos.',
     'calc-disclaimer': 'Basado en una tasa mensual fija e ilustrativa, no en un resultado real de trading. Los retornos reales varían, se componen de forma irregular y nunca están garantizados. Mira los <a href="results.html">resultados reales y verificados de clientes →</a>'
