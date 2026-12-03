@@ -316,7 +316,7 @@ head = head.replace('Real, verified client results from real exchange accounts.'
 tail = tail.replace('<!-- @notes -->\n\n', '''<section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
   <ol>
-    <li>Figures are as of @@ASOFLONG@@. Each balance is the one reported from the client's own exchange account, shown with their consent. The founder's account is included and labelled.</li>
+    <li>Figures are as of @@ASOFLONG@@ and shown with each client's consent. The founder's account is included and labelled.</li>
     <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
     <li>Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.</li>
     <li>Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>

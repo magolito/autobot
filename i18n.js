@@ -424,8 +424,8 @@
     [/^(.+) \(owner\)$/, function (m) { return m[1] + ' (dueño)'; }],
     [/^All (\w+) accounts$/, function (m) { return 'Las ' + num(m[1]) + ' cuentas'; }],
     [/^These (\w+) accounts$/, function (m) { return 'Estas ' + num(m[1]) + ' cuentas'; }],
-    [/^Figures are as of (\w+) (\d{1,2}), (\d{4})\. Each balance is the one reported from the client's own exchange account, shown with their consent\. The founder's account is included and labelled\.$/, function (m) {
-      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + '. Cada saldo es el reportado desde la cuenta del cliente en su exchange, mostrado con su consentimiento. La cuenta del fundador está incluida e identificada. Los testimonios están traducidos del inglés.';
+    [/^Figures are as of (\w+) (\d{1,2}), (\d{4}) and shown with each client's consent\. The founder's account is included and labelled\.$/, function (m) {
+      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + ' y mostradas con el consentimiento de cada cliente. La cuenta del fundador está incluida e identificada. Los testimonios están traducidos del inglés.';
     }],
     [new RegExp("^Each client's account, from starting amount to " + MON + ' (\\d{4}) value$'), function (m) { return 'La cuenta de cada cliente, del monto inicial al valor de ' + my(m[1], m[2]); }],
     [/^(.+): (\$[\d,]+) to (\$[\d,]+), \+[\d.]+%(; .+: \$[\d,]+ to \$[\d,]+, \+[\d.]+%)*\.$/, function (m) { return m[0].replace(/ to \$/g, ' a $'); }],
