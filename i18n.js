@@ -31,6 +31,7 @@
     'Markets move.': 'El mercado se mueve.',
     'It follows.': 'Él lo sigue.',
     'Automated trading strategy.': 'Estrategia de trading automatizada.',
+    '24/7 on Hyperliquid, Bybit and Binance.': '24/7 en Hyperliquid, Bybit y Binance.',
     'Below is an example of one trade moving through its four steps.': 'Abajo, un ejemplo de una operación pasando por sus cuatro pasos.',
     "Manuel Avila's account": 'La cuenta de Manuel Avila',
     'Invested': 'Invertido',
