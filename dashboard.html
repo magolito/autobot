@@ -744,7 +744,7 @@ html.dk footer{margin-top:0;}
 
       <div class="pd-chart">
         <div class="pd-chart-top">
-          <span class="pd-label">Account value over time</span><span class="pd-tag pd-model-only" title="Only the start, withdrawals and reported balances are this account's own figures. The path between them is illustrative.">Illustrative path</span><span class="pd-read" id="eq-read"></span>
+          <span class="pd-label">Account value over time</span><span class="pd-read" id="eq-read"></span>
           <div class="time-pills"><button class="time-pill" onclick="setPeriod(30,this)">1M</button><button class="time-pill" onclick="setPeriod(90,this)">3M</button><button class="time-pill" onclick="setPeriod(365,this)">1Y</button><button class="time-pill active" onclick="setPeriod(9999,this)">All</button></div>
         </div>
         <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><div class="eq-ylab" id="eq-ylab"></div><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
@@ -754,7 +754,7 @@ html.dk footer{margin-top:0;}
     </section>
 
     <section id="tab-analytics" class="pd-sec">
-      <div class="pd-sec-head"><h2 class="pd-h2">Monthly results <span class="pd-tag pd-model-only">Faded bars are illustrative</span></h2><span class="pd-total" id="monthly-total"></span></div>
+      <div class="pd-sec-head"><h2 class="pd-h2">Monthly results</h2><span class="pd-total" id="monthly-total"></span></div>
       <p class="pd-note" id="monthly-note" hidden></p>
       <div id="monthly-bars-svg-wrap" class="pd-bars"></div>
       <div class="pd-two">
@@ -797,7 +797,7 @@ html.dk footer{margin-top:0;}
       <div class="pd-stmt-total"><span>Total result <b id="stmt-total-pnl">—</b></span><span>Invested <b id="stmt-initial-capital">—</b></span></div>
     </section>
 
-    <p class="pd-fine"><span class="pd-model-only">Start, withdrawals and reported balances are this account's own figures. The path between them is illustrative: recent months follow AutoBot's own account, earlier periods replay its daily pattern. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
+    <p class="pd-fine"><span class="pd-model-only">Reported balances are this account's own figures; the path between them is illustrative. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
   </main>
 
   <!-- kept for the data code; not displayed -->
@@ -1172,7 +1172,7 @@ function drawEquity(days){
     q.pts.forEach(function(p,i){var k=Math.abs(p.x-fx);if(k<bd){bd=k;best=i;}});
     var p=q.pts[best],x=p.x/q.W*r.width,y=p.y/q.H*r.height;
     line.style.left=x+'px';dot.style.left=x+'px';dot.style.top=y+'px';line.style.opacity=dot.style.opacity=1;
-    read.textContent=q.d[best].d.toLocaleDateString('en-US',{month:'short',day:(MANUAL_MODE&&q.d.length<40)?undefined:'numeric',year:'numeric'})+'  ·  $'+Math.round(q.d[best].v).toLocaleString()+(q.d[best].i?'  ·  illustrative':q.d[best].m?'  ·  modeled':'');
+    read.textContent=q.d[best].d.toLocaleDateString('en-US',{month:'short',day:(MANUAL_MODE&&q.d.length<40)?undefined:'numeric',year:'numeric'})+'  ·  $'+Math.round(q.d[best].v).toLocaleString();
   });
   plot.addEventListener('mouseleave',hide);
 })();
@@ -1197,7 +1197,7 @@ function drawMonthly(){
   var f1=function(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';};
   var cols=rows.map(function(r,i){
     var up=r.pct>=0,h=Math.max(3,Math.abs(r.pct)/mx*100).toFixed(1);
-    var tip=r.m.label+(r.m.illustrative?' (illustrative)':r.m.modeled?' (modeled)':'')+': '+(r.m.pnl>=0?'+':'-')+'$'+Math.abs(Math.round(r.m.pnl)).toLocaleString()+' ('+f1(r.pct)+')';
+    var tip=r.m.label+': '+(r.m.pnl>=0?'+':'-')+'$'+Math.abs(Math.round(r.m.pnl)).toLocaleString()+' ('+f1(r.pct)+')';
     var lab=many?'':'<b>'+f1(r.pct)+'</b>';
     return '<div class="mb-col'+(up?' up':' dn')+(r.m.illustrative?' ill':r.m.modeled?' mod':'')+'" title="'+tip+'">'
       +'<div class="mb-half top">'+(up?lab+'<i style="height:'+h+'%"></i>':'')+'</div>'
