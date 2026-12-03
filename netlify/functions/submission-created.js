@@ -6,7 +6,8 @@
 //
 // Optional settings (Netlify → Site configuration → Environment variables):
 //   BOOKING_URL       link to the call-booking page; without it the email asks them to reply instead
-//   WHATSAPP_NUMBER   digits only, international format; adds a WhatsApp line to the confirmation
+//   TELEGRAM_USERNAME without the @; adds a Telegram line to the confirmation
+//   WHATSAPP_NUMBER   digits only, international format; used for that line when no Telegram username is set
 // Email itself uses the settings in lib/email.js (RESEND_API_KEY, NOTIFY_FROM, NOTIFY_EMAIL).
 
 var email = require('../lib/email');
@@ -21,6 +22,8 @@ exports.handler = async function (event) {
   var name = [d.first_name, d.last_name].filter(Boolean).join(' ').trim() || d.name || '';
   var to = String(d.email || '').trim();
   var booking = process.env.BOOKING_URL || '', wa = String(process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+  var tg = String(process.env.TELEGRAM_USERNAME || '').replace(/^@/, '').replace(/[^A-Za-z0-9_]/g, '');
+  var chatUrl = tg ? 'https://t.me/' + tg : (wa ? 'https://wa.me/' + wa : ''), chatName = tg ? 'Telegram' : 'WhatsApp';
   var phoneDigits = String(d.phone || '').replace(/\D/g, '');
 
   // 1. the team
@@ -41,11 +44,11 @@ exports.handler = async function (event) {
     var body = es
       ? '<p>' + hi + '</p><p>Recibimos tu aplicación a AutoBot. La revisamos y te escribimos en menos de 24 horas.</p>' +
         (booking ? '<p>Si prefieres avanzar ya, agenda tu llamada de 20 minutos aquí:<br><a href="' + esc(booking) + '">' + esc(booking) + '</a></p>' : '<p>Si quieres adelantar, responde a este correo con los horarios que te sirven para una llamada de 20 minutos.</p>') +
-        (wa ? '<p>También puedes escribirnos por WhatsApp: <a href="https://wa.me/' + wa + '">wa.me/' + wa + '</a></p>' : '') +
+        (chatUrl ? '<p>También puedes escribirnos por ' + chatName + ': <a href="' + chatUrl + '">' + chatUrl.replace('https://', '') + '</a></p>' : '') +
         '<p>El equipo de AutoBot</p><p style="color:#8c8c89;font-size:12px">Operar cripto implica un riesgo sustancial de pérdida. El rendimiento pasado no garantiza resultados futuros.</p>'
       : '<p>' + hi + '</p><p>We received your AutoBot application. We will review it and get back to you within 24 hours.</p>' +
         (booking ? '<p>If you would like to move faster, book your 20-minute call here:<br><a href="' + esc(booking) + '">' + esc(booking) + '</a></p>' : '<p>If you would like to move faster, reply to this email with a few times that work for a 20-minute call.</p>') +
-        (wa ? '<p>You can also message us on WhatsApp: <a href="https://wa.me/' + wa + '">wa.me/' + wa + '</a></p>' : '') +
+        (chatUrl ? '<p>You can also message us on ' + chatName + ': <a href="' + chatUrl + '">' + chatUrl.replace('https://', '') + '</a></p>' : '') +
         '<p>The AutoBot team</p><p style="color:#8c8c89;font-size:12px">Trading crypto involves substantial risk of loss. Past performance does not guarantee future results.</p>';
     applicantResult = await email.send(to, es ? 'Recibimos tu aplicación a AutoBot' : 'We received your AutoBot application',
       '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0e0e0c">' + body + '</div>');
