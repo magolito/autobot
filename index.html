@@ -1193,7 +1193,7 @@ nav{
   <div>
     <div class="contact-form">
       <form name="lead" method="POST" action="/" data-netlify="true" netlify-honeypot="company" onsubmit="return handleSubmit(event)" style="display:contents">
-      <input type="hidden" name="form-name" value="lead">
+      <input type="hidden" name="form-name" value="lead"><input type="hidden" name="lang" value="en">
       <input type="hidden" name="language" value="en">
       <p hidden><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="field-group">
@@ -1435,6 +1435,11 @@ function handleSubmit(e){
     .then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
       btn.textContent='✓  Sent — we\'ll be in touch soon'; btn.style.cursor='default';
+      if(window.abTrack) abTrack('apply_submit',{capital:(form.elements.capital||{}).value||''});
+      var bk=(window.AB_CONFIG||{}).booking;
+      if(bk){ status.innerHTML=''; var l=document.createElement('a'); l.href=bk; l.target='_blank'; l.rel='noopener'; l.style.color='#fff';
+        l.textContent=(document.documentElement.lang||'').slice(0,2)==='es'?'Agenda tu llamada de 20 minutos ahora →':'Book your 20-minute call now →';
+        l.addEventListener('click',function(){ if(window.abTrack) abTrack('booking_click'); }); status.appendChild(l); status.hidden=false; }
       form.querySelectorAll('input,select').forEach(function(el){el.disabled=true;});
     })
     .catch(function(){
@@ -1689,5 +1694,7 @@ function handleSubmit(e){
   } else start();
 })();
 </script>
+<script src="site-config.js"></script>
+<script src="site.js" defer></script>
 </body>
 </html>
