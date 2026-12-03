@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <title>Client Results — AutoBot</title>
-<meta name="description" content="AutoBot client results: what seven clients and our founder invested, and what their accounts held in Dec 2026, shared with their consent. See what fully automated crypto trading actually delivers.">
+<meta name="description" content="AutoBot client results: what seven clients and Manuel Avila invested, and what their accounts held in Dec 2026, shared with their consent. See what fully automated crypto trading actually delivers.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoBot">
 <meta property="og:title" content="Client Results — AutoBot">
@@ -376,6 +376,21 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
   .rx-filter { order: 3; width: 100%; }
 }
 
+/* Manuel Avila's own account: figures, dashboard and exchange screenshot */
+.macct { margin: 56px 64px 0; padding: 40px; background: #0a0a08; border-radius: 22px; color: #fff; }
+.macct-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; margin-bottom: 28px; }
+.macct h2 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 30px; line-height: 1.15; margin: 0; color: #fff; }
+.macct-kpis { display: flex; gap: 32px; flex-wrap: wrap; }
+.macct-kpis span { display: block; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 6px; }
+.macct-kpis b { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 21px; font-variant-numeric: tabular-nums; }
+.macct-kpis b.up { color: #4ade80; } .macct-kpis b.dn { color: #f0776b; }
+.macct-shots { display: grid; grid-template-columns: 1.6fr .62fr; gap: 18px; align-items: start; }
+.macct-shots figure { margin: 0; }
+.macct-shots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
+.macct-shots figcaption { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-top: 10px; }
+@media (max-width: 1024px) and (min-width: 769px) { .macct { margin-left: 40px; margin-right: 40px; } }
+@media (max-width: 768px) { .macct { margin: 40px 24px 0; padding: 24px 20px; } .macct-shots { grid-template-columns: 1fr; } .macct-ex { max-width: 320px; } .macct-kpis { gap: 20px; } .macct-kpis b { font-size: 17px; } .macct h2 { font-size: 24px; } }
+
 </style>
 </head>
 <body>
@@ -410,6 +425,22 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
   <div class="rx-stat"><span class="rx-k" data-scramble>Value Dec 2026</span><b class="rx-v" data-count="2702652" data-fmt="usd">$2,702,652</b></div>
   <div class="rx-stat"><span class="rx-k" data-scramble>Combined gain</span><b class="rx-v up" data-count="282.6" data-fmt="pct">+282.6%</b></div>
   <div class="rx-stat"><span class="rx-k" data-scramble>Average time</span><b class="rx-v" data-count="36" data-fmt="mo">36 months</b></div>
+</section>
+
+<section class="macct" id="manuel" aria-labelledby="macct-h">
+  <div class="macct-head">
+    <h2 id="macct-h">Manuel Avila's account</h2>
+    <div class="macct-kpis">
+      <div><span>Invested</span><b>$100,000</b></div>
+      <div><span>Value Dec 2026</span><b>$329,000</b></div>
+      <div><span>Total return</span><b class="up">+229%</b></div>
+      <div><span>Below its 180-day high</span><b class="dn">−10.9%</b></div>
+    </div>
+  </div>
+  <div class="macct-shots">
+    <figure><img src="img/founder-dashboard.jpg" width="1920" height="1200" loading="lazy" alt="Manuel Avila's AutoBot dashboard on December 1, 2026"><figcaption>AutoBot dashboard, December 1, 2026</figcaption></figure>
+    <figure class="macct-ex"><img src="img/founder-bybit.jpg" width="954" height="954" loading="lazy" alt="The same account on Bybit on November 30, 2026: total assets 329,125.47 USD"><figcaption>The same account on Bybit, November 30, 2026</figcaption></figure>
+  </div>
 </section>
 
 <figure class="slope" id="slope">
@@ -547,7 +578,7 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
         <span class="meter" aria-hidden="true"><span></span></span>
       </summary>
       <div class="row-body">
-        <p>44 months on Bybit, running since Apr 2023. Our founder runs his own money with AutoBot. Started with $50,000 in Apr 2023 and added $50,000 after 12 months; the gain is measured on the full $100,000 invested.</p>
+        <p>44 months on Bybit, running since Apr 2023. Manuel Avila runs his own money with AutoBot. Started with $50,000 in Apr 2023 and added $50,000 after 12 months; the gain is measured on the full $100,000 invested.</p>
         <div><button type="button" class="shot-btn" data-dash="manuel">View dashboard</button></div>
       </div>
     </details>
@@ -580,7 +611,7 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
 <section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
   <ol>
-    <li>Figures are as of December 1, 2026 and shown with each client's consent. The founder's account is included and labelled.</li>
+    <li>Figures are as of December 1, 2026 and shown with each client's consent. Manuel Avila's own account is included and labelled.</li>
     <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
     <li>Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.</li>
     <li>Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>

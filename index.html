@@ -903,23 +903,44 @@ nav{
 .nav-lang-m{display:none;margin-left:auto;margin-right:10px}
 @media(max-width:768px){.nav-lang-m{display:inline-block}}
 
-.engine-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;margin:26px auto 22px}
-.engine-rule{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.86);background:rgba(255,255,255,.03);text-align:left}
-.engine-rule span{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:rgba(216,201,163,.8);margin-bottom:8px}
-.founder{background:#0a0a08;padding:96px 64px;position:relative;z-index:2}
-.founder-head{max-width:1180px;margin:0 auto 34px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
-.founder .section-h2{color:#fff;margin:0}
-.founder-kpis{display:flex;gap:34px;flex-wrap:wrap}
-.founder-kpis span{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);margin-bottom:6px}
-.founder-kpis b{font-family:'DM Mono',monospace;font-weight:500;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
-.founder-kpis b.up{color:#4ade80}.founder-kpis b.dn{color:#f0776b}
-.founder-shots{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.6fr .62fr;gap:18px;align-items:start}
-.founder-shots figure{margin:0}
-.founder-shots img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.14)}
-.founder-shots figcaption{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.42);margin-top:10px}
-.founder-link{display:block;max-width:1180px;margin:26px auto 0;color:#fff;font-size:14px;text-decoration:none;border-bottom:none}
-.founder-link:hover{opacity:.7}
-@media(max-width:900px){.engine-rules{grid-template-columns:1fr}.founder{padding:64px 22px}.founder-shots{grid-template-columns:1fr}.founder-ex{max-width:340px}.founder-kpis{gap:22px}.founder-kpis b{font-size:18px}}
+
+/* ── Three steps: numbered flow, no boxes ── */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(255,255,255,.14)}
+.flow-step{position:relative;padding:34px 40px 8px 0;margin:0}
+.flow-step + .flow-step{padding-left:40px;border-left:1px solid rgba(255,255,255,.08)}
+.flow-step::before{content:'';position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:#d8c9a3;box-shadow:0 0 0 5px rgba(216,201,163,.12)}
+.flow-step + .flow-step::before{left:40px}
+.flow-no{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:64px;line-height:1;color:rgba(255,255,255,.16);letter-spacing:-.02em;margin-bottom:26px}
+.flow-vis{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;margin-bottom:26px}
+.flow-step h3{font-family:'Playfair Display',serif;font-weight:400;font-size:26px;letter-spacing:-.01em;color:#fff;margin:0 0 12px}
+.flow-step p{font-size:15px;line-height:1.65;color:rgba(255,255,255,.55);font-weight:300;max-width:340px;margin:0}
+.fv-seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.fv-seg span{padding:7px 16px;border-radius:999px;font-size:13px;color:rgba(255,255,255,.5)}
+.fv-seg span.on{background:#f2f1ed;color:#0e0e0c}
+.fv-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);font-size:13px;color:rgba(255,255,255,.82)}
+.fv-chip i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6)}
+.fv-chip em{font-family:'DM Mono',monospace;font-style:normal;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#d8c9a3;border:1px solid rgba(216,201,163,.4);border-radius:4px;padding:1px 4px}
+.fv-risk{display:flex;align-items:center;gap:12px;width:100%;max-width:300px}
+.fv-risk-l{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.5)}
+.fv-risk-track{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.fv-risk-fill{position:absolute;left:0;top:0;bottom:0;width:40%;border-radius:2px;background:linear-gradient(90deg,#d8c9a3,#f2f1ed)}
+.fv-risk-knob{position:absolute;left:40%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f2f1ed;box-shadow:0 0 0 5px rgba(242,241,237,.14)}
+@media(max-width:900px){
+  .flow{grid-template-columns:1fr;border-top:none}
+  .flow-step,.flow-step + .flow-step{padding:26px 0 26px 0;border-left:none;border-top:1px solid rgba(255,255,255,.14)}
+  .flow-step::before,.flow-step + .flow-step::before{left:0}
+  .flow-no{font-size:48px;margin-bottom:18px}.flow-vis{margin-bottom:18px}.flow-step h3{font-size:22px}
+}
+/* ── Apply: next steps on the left, compact form on the right ── */
+.contact{align-items:center}
+.contact-sub{margin-bottom:34px}
+.apply-next{list-style:none;margin:0 0 34px;padding:0;max-width:440px;border-top:1px solid rgba(255,255,255,.12)}
+.apply-next li{display:flex;align-items:baseline;gap:18px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:16px;color:rgba(255,255,255,.86)}
+.apply-next li span{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:#d8c9a3}
+.apply-cal{display:inline-flex;width:auto;padding:13px 22px;font-size:14px;text-decoration:none;align-self:flex-start;line-height:normal}
+.contact-form{gap:16px}
+.form-field input,.form-field select{padding:13px 16px}
+.form-submit{margin-top:8px}
 </style>
 </head>
 <body>
@@ -965,11 +986,6 @@ nav{
 <!-- ENGINE SCHEMATIC — circuit-style pipeline, inspired by dark trading-infra diagrams -->
 <section class="engine" id="engine">
   <div class="engine-title fade-up">How AutoBot works.<span class="engine-cursor"></span></div>
-  <div class="engine-rules fade-up">
-    <div class="engine-rule"><span>01</span>It follows the market's trend, up and down.</div>
-    <div class="engine-rule"><span>02</span>It enters in small parts and adds with each confirmation.</div>
-    <div class="engine-rule"><span>03</span>It takes profit in parts and cuts back when the trend changes.</div>
-  </div>
   <p class="engine-lede fade-up">Below is an example of one trade moving through its four steps.</p>
 
   <div class="engine-subrow-label first fade-up"><span class="engine-step-no">01</span>What it watches</div>
@@ -1084,49 +1100,38 @@ nav{
   <div class="how-intro">
     <h2 class="section-h2 fade-up">Three steps</h2>
   </div>
-  <div class="steps">
-    <div class="step fade-up">
-      <div class="step-dots"></div>
-      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+  <ol class="flow">
+    <li class="flow-step fade-up">
+      <span class="flow-no" data-no-i18n>01</span>
+      <div class="flow-vis" data-no-i18n aria-hidden="true"><span class="fv-seg"><span class="on">AutoBot</span><span>AutoBot Pro</span></span></div>
       <h3>Choose your plan</h3>
       <p data-i18n="step-plan">Pick <a href="plans.html" style="color:inherit">AutoBot or AutoBot Pro</a>. The strategy itself is already built and managed by us — you're just choosing which version runs it.</p>
-    </div>
-    <div class="step fade-up">
-      <div class="step-dots"></div>
-      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 01-12 0V7z"/><path d="M12 17v4"/></svg></div>
+    </li>
+    <li class="flow-step fade-up">
+      <span class="flow-no" data-no-i18n>02</span>
+      <div class="flow-vis" data-no-i18n aria-hidden="true"><span class="fv-chip"><i></i>Bybit</span><span class="fv-chip"><i></i>Hyperliquid</span><span class="fv-chip"><i></i>Binance<em>Pro</em></span></div>
       <h3>Connect your exchange</h3>
       <p>Create or use your Bybit or Hyperliquid account (or Binance on Pro) and link it with API keys. Your funds stay in your own exchange account — they never leave it.</p>
-    </div>
-    <div class="step fade-up">
-      <div class="step-dots"></div>
-      <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0116 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+    </li>
+    <li class="flow-step fade-up">
+      <span class="flow-no" data-no-i18n>03</span>
+      <div class="flow-vis" data-no-i18n aria-hidden="true"><span class="fv-risk"><span class="fv-risk-l">50%</span><span class="fv-risk-track"><span class="fv-risk-fill"></span><span class="fv-risk-knob"></span></span><span class="fv-risk-l">100%</span></span></div>
       <h3>Set your risk tolerance</h3>
       <p>Choose anywhere between 50% and 100% risk tolerance, and you're live. No further setup needed.</p>
-    </div>
-  </div>
+    </li>
+  </ol>
 </div>
-
-<section class="founder" id="founder">
-  <div class="founder-head fade-up">
-    <h2 class="section-h2">The founder's own account</h2>
-    <div class="founder-kpis">
-      <div><span>Invested</span><b>$100,000</b></div>
-      <div><span>Value Dec 2026</span><b>$329,000</b></div>
-      <div><span>Total return</span><b class="up">+229%</b></div>
-      <div><span>Below its 180-day high</span><b class="dn">−10.9%</b></div>
-    </div>
-  </div>
-  <div class="founder-shots fade-up">
-    <figure class="founder-dash"><img src="img/founder-dashboard.jpg" width="1920" height="1200" loading="lazy" alt="Manuel Avila's AutoBot dashboard on December 1, 2026"><figcaption>AutoBot dashboard, December 1, 2026</figcaption></figure>
-    <figure class="founder-ex"><img src="img/founder-bybit.jpg" width="954" height="954" loading="lazy" alt="The same account on Bybit on November 30, 2026: total assets 329,125.47 USD"><figcaption>The same account on Bybit, November 30, 2026</figcaption></figure>
-  </div>
-  <a href="results.html" class="founder-link fade-up">All client results →</a>
-</section>
 
 <section class="contact" id="contact">
   <div class="contact-left">
     <h2>Apply to<br><em>run AutoBot.</em></h2>
     <p class="contact-sub">Our team will reach out within 24 hours.</p>
+    <ol class="apply-next">
+      <li><span data-no-i18n>01</span>We review your application</li>
+      <li><span data-no-i18n>02</span>A 20-minute call with our team</li>
+      <li><span data-no-i18n>03</span>Setup in your own exchange account</li>
+    </ol>
+    <a class="btn-calendar apply-cal" href="mailto:autobottradingai@gmail.com?subject=Book%20a%2020-min%20call&amp;body=Hi%20AutoBot%20team%2C%0A%0AI%27d%20like%20to%20book%20a%2020-minute%20call.%0A%0AName%3A%20%0APhone%3A%20%0ABest%20days%2Ftimes%20(ET)%3A%20%0AExchange%20(Bybit%20%2F%20Hyperliquid%20%2F%20Binance)%3A%20%0ACapital%20you%20plan%20to%20put%20to%20work%3A%20%0A">📅 &nbsp;Book a 20-min call directly</a>
   </div>
   <div>
     <div class="contact-form">
@@ -1138,10 +1143,14 @@ nav{
         <div class="form-field"><label for="lead-first">First name *</label><input id="lead-first" name="first_name" type="text" placeholder="John" autocomplete="given-name" required></div>
         <div class="form-field"><label for="lead-last">Last name *</label><input id="lead-last" name="last_name" type="text" placeholder="Smith" autocomplete="family-name" required></div>
       </div>
-      <div class="form-field"><label for="lead-email">Email address *</label><input id="lead-email" name="email" type="email" placeholder="john@example.com" autocomplete="email" required></div>
-      <div class="form-field"><label for="lead-phone">Phone number *</label><input id="lead-phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" autocomplete="tel" required></div>
-      <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option value="Bybit">Bybit</option><option value="Hyperliquid">Hyperliquid</option><option value="Binance">Binance</option><option value="More than one">More than one</option></select></div>
-      <div class="form-field"><label for="lead-capital">Capital you plan to put to work *</label><select id="lead-capital" name="capital" required><option value="" disabled selected>Select one</option><option value="Under $25,000">Under $25,000</option><option value="$25,000 to $100,000">$25,000 to $100,000</option><option value="$100,000 to $500,000">$100,000 to $500,000</option><option value="Over $500,000">Over $500,000</option></select></div>
+      <div class="field-group">
+        <div class="form-field"><label for="lead-email">Email address *</label><input id="lead-email" name="email" type="email" placeholder="john@example.com" autocomplete="email" required></div>
+        <div class="form-field"><label for="lead-phone">Phone number *</label><input id="lead-phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" autocomplete="tel" required></div>
+      </div>
+      <div class="field-group">
+        <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option value="Bybit">Bybit</option><option value="Hyperliquid">Hyperliquid</option><option value="Binance">Binance</option><option value="More than one">More than one</option></select></div>
+        <div class="form-field"><label for="lead-capital">Capital you plan to put to work *</label><select id="lead-capital" name="capital" required><option value="" disabled selected>Select one</option><option value="Under $25,000">Under $25,000</option><option value="$25,000 to $100,000">$25,000 to $100,000</option><option value="$100,000 to $500,000">$100,000 to $500,000</option><option value="Over $500,000">Over $500,000</option></select></div>
+      </div>
       <div class="field-group">
         <div class="form-field"><label for="lead-horizon">Can it stay invested for a year? *</label><select id="lead-horizon" name="horizon" required><option value="" disabled selected>Select one</option><option value="Yes, a year or more">Yes, a year or more</option><option value="Less than a year">Less than a year</option></select></div>
         <div class="form-field"><label for="lead-experience">Investing experience *</label><select id="lead-experience" name="experience" required><option value="" disabled selected>Select one</option><option value="New to crypto">New to crypto</option><option value="I hold crypto">I hold crypto</option><option value="I trade actively">I trade actively</option></select></div>
@@ -1149,8 +1158,6 @@ nav{
       <button type="submit" class="form-submit">Apply →</button>
       <p class="form-status" role="status" aria-live="polite" hidden style="font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.04em;line-height:1.6;color:rgba(255,255,255,0.6);margin:0"></p>
       </form>
-      <div class="contact-or"><div class="contact-or-line"></div><span class="contact-or-text">or</span><div class="contact-or-line"></div></div>
-      <a class="btn-calendar" style="text-decoration:none;line-height:normal;box-sizing:border-box;justify-content:center" href="mailto:autobottradingai@gmail.com?subject=Book%20a%2020-min%20call&amp;body=Hi%20AutoBot%20team%2C%0A%0AI%27d%20like%20to%20book%20a%2020-minute%20call.%0A%0AName%3A%20%0APhone%3A%20%0ABest%20days%2Ftimes%20(ET)%3A%20%0AExchange%20(Bybit%20%2F%20Hyperliquid%20%2F%20Binance)%3A%20%0ACapital%20you%20plan%20to%20put%20to%20work%3A%20%0A">📅 &nbsp;Book a 20-min call directly</a>
     </div>
   </div>
 </section>
