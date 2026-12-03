@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://autobot.trading/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/"/>
+  </url>
+  <url>
+    <loc>https://autobot.trading/?lang=es</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/"/>
+  </url>
+  <url>
+    <loc>https://autobot.trading/results</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/results"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/results?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/results"/>
+  </url>
+  <url>
+    <loc>https://autobot.trading/results?lang=es</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/results"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/results?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/results"/>
+  </url>
+  <url>
+    <loc>https://autobot.trading/plans</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/plans"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/plans?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/plans"/>
+  </url>
+  <url>
+    <loc>https://autobot.trading/plans?lang=es</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://autobot.trading/plans"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://autobot.trading/plans?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://autobot.trading/plans"/>
+  </url>
+</urlset>

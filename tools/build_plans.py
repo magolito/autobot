@@ -6,10 +6,11 @@ ROOT = Path(__file__).resolve().parent.parent
 base=(ROOT / 'tools' / 'templates' / 'base.html').read_text(encoding='utf-8')
 I=base.index
 head=base[:I('<style>')+len('<style>')]
-head=head.replace('<title>Client Results — AutoBot</title>','<title>Plans — AutoBot</title>')
+head=head.replace('<title>Client Results — AutoBot Automated Crypto Trading</title>','<title>Plans and Pricing — AutoBot Crypto Trading Bot</title>')
 head=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="AutoBot and AutoBot Pro: two plans, one engine. Both trade 24/7 inside your own exchange account; Pro adds Binance, built-in AI and faster orders. Compare what each plan watches, how it sizes trades, and what it costs.">',head)
-head=re.sub(r'(property="og:title" content=")[^"]*','\\1Plans — AutoBot',head); head=re.sub(r'(name="twitter:title" content=")[^"]*','\\1Plans — AutoBot',head)
+head=re.sub(r'(property="og:title" content=")[^"]*','\\1Plans and Pricing — AutoBot Crypto Trading Bot',head); head=re.sub(r'(name="twitter:title" content=")[^"]*','\\1Plans and Pricing — AutoBot Crypto Trading Bot',head)
 head=re.sub(r'(property="og:url" content=")[^"]*','\\1https://autobot.trading/plans',head)
+head=head.replace('https://autobot.trading/results">','https://autobot.trading/plans">').replace('https://autobot.trading/results?lang=es','https://autobot.trading/plans?lang=es')
 head=re.sub(r'(property="og:description" content=")[^"]*','\\1Two plans, one engine. Compare AutoBot and AutoBot Pro.',head)
 head=re.sub(r'(name="twitter:description" content=")[^"]*','\\1Two plans, one engine. Compare AutoBot and AutoBot Pro.',head)
 css=base[I('<style>')+len('<style>'):I('</style>')]

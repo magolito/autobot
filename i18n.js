@@ -76,9 +76,11 @@
       '“Me encanta este producto. Entré en un gran momento y, como inversionista de largo plazo sin conocimiento de futuros, esta fue la mejor opción para mí.”',
 
     /* ── page titles and descriptions ── */
-    'AutoBot — Algorithmic Crypto Trading': 'AutoBot — Trading algorítmico de cripto',
-    'Plans — AutoBot': 'Planes — AutoBot',
-    'Client Results — AutoBot': 'Resultados de clientes — AutoBot',
+    'AutoBot — Automated Crypto Trading Bot in Your Own Account': 'AutoBot — Bot de trading automático de cripto en tu propia cuenta',
+    'Plans and Pricing — AutoBot Crypto Trading Bot': 'Planes y precios — AutoBot, bot de trading de cripto',
+    'Client Results — AutoBot Automated Crypto Trading': 'Resultados de clientes — AutoBot, trading automático de cripto',
+    'A trend-following crypto trading bot that runs 24/7 in your own Bybit, Hyperliquid or Binance account. Your funds never leave your exchange. One flat annual fee.':
+      'Un bot de trading de cripto que sigue la tendencia y opera 24/7 en tu propia cuenta de Bybit, Hyperliquid o Binance. Tus fondos nunca salen de tu exchange. Una sola tarifa anual.',
     'AutoBot – Sign In': 'AutoBot – Iniciar sesión',
     'AutoBot runs our proven crypto trading strategy automatically, 24/7, directly inside your own Bybit or Hyperliquid account, or Binance on AutoBot Pro. Your funds never leave your exchange. Real client results, no profit-sharing — just one flat annual fee.':
       'AutoBot ejecuta nuestra estrategia probada de trading de cripto de forma automática, 24/7, directamente en tu propia cuenta de Bybit o Hyperliquid, o de Binance con AutoBot Pro. Tus fondos nunca salen de tu exchange. Resultados reales de clientes, sin reparto de ganancias: solo una tarifa anual fija.',
@@ -511,7 +513,9 @@
     }
   }
   function doTitle() { var t = document.title && translate(norm(document.title)); if (t && t !== document.title) document.title = t; }
-  function run() { doElement(document.documentElement); doTitle(); }
+  /* the Spanish page is its own address for search engines: point its canonical at ?lang=es */
+  function doCanonical() { if (!document.querySelector) return; var c = document.querySelector('link[rel="canonical"]'); if (c && lang === 'es' && c.href.indexOf('lang=es') < 0) c.href = c.href.split('?')[0] + '?lang=es'; }
+  function run() { doElement(document.documentElement); doTitle(); doCanonical(); }
 
   /* ── language switch: any element with data-lang-switch ── */
   function wireSwitches() {
