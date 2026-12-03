@@ -326,7 +326,7 @@ sup.fn a { color: inherit; text-decoration: none; opacity: .6; }
     <a href="plans.html" class="nav-link active">Plans</a>
     <a href="login.html" class="nav-link">Client login</a>
     <a href="?lang=es" class="nav-lang" data-lang-switch="long" hreflang="es" lang="es">Español</a>
-    <a href="index.html#contact" class="nav-cta">Start Investing</a>
+    <a href="index.html#contact" class="nav-cta">Apply for a call</a>
   </div>
   <a href="?lang=es" class="nav-lang nav-lang-m" data-lang-switch="long" hreflang="es" lang="es">Español</a>
   <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -336,7 +336,7 @@ sup.fn a { color: inherit; text-decoration: none; opacity: .6; }
   <a href="plans.html" class="mobile-link">Plans</a>
   <a href="login.html" class="mobile-link">Client login</a>
   <a href="?lang=es" class="mobile-link" data-lang-switch="long" hreflang="es" lang="es">Español</a>
-  <a href="index.html#contact" class="mobile-link cta" onclick="closeMobileMenu()">Start Investing →</a>
+  <a href="index.html#contact" class="mobile-link cta" onclick="closeMobileMenu()">Apply for a call →</a>
 </div>
 
 <header class="pl-head">
@@ -404,7 +404,7 @@ sup.fn a { color: inherit; text-decoration: none; opacity: .6; }
     <h2>Not sure which<br><em>fits you?</em></h2>
   </div>
   <div class="cta-actions">
-    <a href="index.html#contact" class="btn-w">Start Investing</a>
+    <a href="index.html#contact" class="btn-w">Apply for a call</a>
     <a href="results.html" class="btn-o">See client results</a>
   </div>
 </div>
@@ -420,19 +420,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('rx-js');
 const fmt = { usd: v => '$' + Math.round(v).toLocaleString('en-US'), pct: v => '+' + v.toFixed(1) + '%', mo: v => Math.round(v) + ' months',
               x: v => v.toFixed(1) + '×' };
-function countUp(el, to, f, dur){
-  if (REDUCED){ el.textContent = f(to); return; }
-  const t0 = performance.now(); dur = dur || 1600;
-  (function tick(t){ const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = f(to * e); if (p < 1) requestAnimationFrame(tick); else el.textContent = f(to); })(t0);
-}
-function scramble(el){
-  if (REDUCED) return;
-  const final = el.textContent, chars = '0123456789$%+×#/';
-  let f = 0; const total = 18;
-  (function step(){ el.textContent = final.split('').map((ch, i) => ch === ' ' ? ' ' : (i < f / total * final.length ? ch : chars[Math.random() * chars.length | 0])).join('');
-    if (++f <= total) setTimeout(step, 34); else el.textContent = final; })();
-}
+/* Figures are shown as-is, with no counting or scrambling animation. */
+function countUp(el, to, f){ el.textContent = f(to); }
+function scramble(){}
 function onView(els, fn, thr){
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ fn(e.target); io.unobserve(e.target); } }), {threshold: thr || 0.3});
   els.forEach(el => io.observe(el));

@@ -109,7 +109,7 @@ MAIN=f'''<header class="pl-head">
     <h2>Not sure which<br><em>fits you?</em></h2>
   </div>
   <div class="cta-actions">
-    <a href="index.html#contact" class="btn-w">Start Investing</a>
+    <a href="index.html#contact" class="btn-w">Apply for a call</a>
     <a href="results.html" class="btn-o">See client results</a>
   </div>
 </div>

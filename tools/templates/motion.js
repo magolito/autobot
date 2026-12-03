@@ -3,19 +3,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('rx-js');
 const fmt = { usd: v => '$' + Math.round(v).toLocaleString('en-US'), pct: v => '+' + v.toFixed(1) + '%', mo: v => Math.round(v) + ' months',
               x: v => v.toFixed(1) + '×' };
-function countUp(el, to, f, dur){
-  if (REDUCED){ el.textContent = f(to); return; }
-  const t0 = performance.now(); dur = dur || 1600;
-  (function tick(t){ const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = f(to * e); if (p < 1) requestAnimationFrame(tick); else el.textContent = f(to); })(t0);
-}
-function scramble(el){
-  if (REDUCED) return;
-  const final = el.textContent, chars = '0123456789$%+×#/';
-  let f = 0; const total = 18;
-  (function step(){ el.textContent = final.split('').map((ch, i) => ch === ' ' ? ' ' : (i < f / total * final.length ? ch : chars[Math.random() * chars.length | 0])).join('');
-    if (++f <= total) setTimeout(step, 34); else el.textContent = final; })();
-}
+/* Figures are shown as-is, with no counting or scrambling animation. */
+function countUp(el, to, f){ el.textContent = f(to); }
+function scramble(){}
 function onView(els, fn, thr){
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ fn(e.target); io.unobserve(e.target); } }), {threshold: thr || 0.3});
   els.forEach(el => io.observe(el));
