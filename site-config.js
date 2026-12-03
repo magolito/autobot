@@ -6,4 +6,4 @@
    booking    full link to the call-booking page, e.g. 'https://calendly.com/yourname/20min'
    ga4        Google Analytics measurement ID, e.g. 'G-XXXXXXXXXX'
    plausible  the site's domain as registered in Plausible, e.g. 'autobot.trading'  */
-window.AB_CONFIG = { telegram: '', whatsapp: '', booking: '', ga4: '', plausible: '' };
+window.AB_CONFIG = { telegram: 'jamesgnthdip', whatsapp: '', booking: '', ga4: '', plausible: '' };

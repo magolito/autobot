@@ -6,7 +6,7 @@
 //
 // Optional settings (Netlify → Site configuration → Environment variables):
 //   BOOKING_URL       link to the call-booking page; without it the email asks them to reply instead
-//   TELEGRAM_USERNAME without the @; adds a Telegram line to the confirmation
+//   TELEGRAM_USERNAME without the @; the Telegram line in the confirmation (defaults to the site's username)
 //   WHATSAPP_NUMBER   digits only, international format; used for that line when no Telegram username is set
 // Email itself uses the settings in lib/email.js (RESEND_API_KEY, NOTIFY_FROM, NOTIFY_EMAIL).
 
@@ -22,7 +22,7 @@ exports.handler = async function (event) {
   var name = [d.first_name, d.last_name].filter(Boolean).join(' ').trim() || d.name || '';
   var to = String(d.email || '').trim();
   var booking = process.env.BOOKING_URL || '', wa = String(process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '');
-  var tg = String(process.env.TELEGRAM_USERNAME || '').replace(/^@/, '').replace(/[^A-Za-z0-9_]/g, '');
+  var tg = String(process.env.TELEGRAM_USERNAME || 'jamesgnthdip').replace(/^@/, '').replace(/[^A-Za-z0-9_]/g, '');
   var chatUrl = tg ? 'https://t.me/' + tg : (wa ? 'https://wa.me/' + wa : ''), chatName = tg ? 'Telegram' : 'WhatsApp';
   var phoneDigits = String(d.phone || '').replace(/\D/g, '');
 
