@@ -869,7 +869,9 @@ var trades=[],positions=[],monthlyData=[],statementsData=[],ALL_EQUITY=[],activi
 // Holds the in-progress Clerk signIn while we do email-code verification.
 // { attempt: SignInResource, stage: 'first'|'second', email: string, factor: {...} }
 var _abPendingSignIn=null;
-function initClerk(){if(typeof Clerk==='undefined'){setTimeout(initClerk,100);return;}Clerk.load().then(function(){if(Clerk.user){document.getElementById('login-screen').style.display='none';_abPreviewOr(function(){showDashboard(Clerk.user);});}else{location.replace('login.html');}}).catch(function(e){console.warn('Clerk:',e);location.replace('login.html');});}
+function initClerk(){if(typeof Clerk==='undefined'){setTimeout(initClerk,100);return;}Clerk.load().then(function(){if(Clerk.user){document.getElementById('login-screen').style.display='none';_abPreviewOr(function(){showDashboard(Clerk.user);});}else{_toLogin();}}).catch(function(e){console.warn('Clerk:',e);_toLogin();});}
+// Send a signed-out visitor to the login page, but never bounce back and forth: after two tries in a minute, stop and show a link.
+function _toLogin(){var n=0,t=0;try{var v=JSON.parse(sessionStorage.getItem('ab_bounce')||'[0,0]');n=v[0];t=v[1];}catch(e){}var now=Date.now();if(now-t>60000)n=0;n++;try{sessionStorage.setItem('ab_bounce',JSON.stringify([n,now]));}catch(e){}if(n>2){var b=document.getElementById('boot-screen');if(b)b.innerHTML='<a href="login.html" style="color:#f2f1ed;font-size:15px">Sign in to AutoBot</a>';return;}location.replace('login.html');}
 // Presentation view. An admin can open dashboard.html?client=<user id> to show that client's dashboard
 // without signing in as them. The server only returns client data to admins; anyone else gets their own dashboard.
 function _abPreviewOr(fallback){
@@ -1034,6 +1036,7 @@ function _wipeUserState(){MANUAL_MODE=false;MANUAL_WITHDRAWN=0;var _ds=document.
 function doLogout(){_wipeUserState();var ak=window._autobotUserKey||'';try{if(ak){/* keep per-user keys, just clear in-memory state */}}catch(e){}try{Clerk.signOut().then(function(){document.getElementById('dashboard-screen').style.display='none';document.getElementById('login-email').value='';document.getElementById('login-pw').value='';showLogin();});}catch(e){showLogin();}}
 function showLogin(){location.replace('login.html');return;var _mn=document.getElementById('main-nav');if(_mn)_mn.style.display='';document.getElementById('login-screen').style.display='block';var _vs=document.getElementById('verify-screen');if(_vs)_vs.style.display='none';document.getElementById('dashboard-screen').style.display='none';_abPendingSignIn=null;}
 function showDashboard(u){
+  try{sessionStorage.removeItem('ab_bounce');}catch(e){}
   var _bs=document.getElementById('boot-screen');if(_bs)_bs.style.display='none';
   var _mn=document.getElementById('main-nav');if(_mn)_mn.style.display='none';
   document.getElementById('login-screen').style.display='none';
