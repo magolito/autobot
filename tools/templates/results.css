@@ -259,3 +259,18 @@
   .rx-qstage, .rx-qnav { grid-column: 1; }
   .rx-filter { order: 3; width: 100%; }
 }
+
+/* Manuel Avila's own account: figures, dashboard and exchange screenshot */
+.macct { margin: 56px 64px 0; padding: 40px; background: #0a0a08; border-radius: 22px; color: #fff; }
+.macct-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; margin-bottom: 28px; }
+.macct h2 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 30px; line-height: 1.15; margin: 0; color: #fff; }
+.macct-kpis { display: flex; gap: 32px; flex-wrap: wrap; }
+.macct-kpis span { display: block; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 6px; }
+.macct-kpis b { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 21px; font-variant-numeric: tabular-nums; }
+.macct-kpis b.up { color: #4ade80; } .macct-kpis b.dn { color: #f0776b; }
+.macct-shots { display: grid; grid-template-columns: 1.6fr .62fr; gap: 18px; align-items: start; }
+.macct-shots figure { margin: 0; }
+.macct-shots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
+.macct-shots figcaption { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-top: 10px; }
+@media (max-width: 1024px) and (min-width: 769px) { .macct { margin-left: 40px; margin-right: 40px; } }
+@media (max-width: 768px) { .macct { margin: 40px 24px 0; padding: 24px 20px; } .macct-shots { grid-template-columns: 1fr; } .macct-ex { max-width: 320px; } .macct-kpis { gap: 20px; } .macct-kpis b { font-size: 17px; } .macct h2 { font-size: 24px; } }

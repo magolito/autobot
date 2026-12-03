@@ -43,7 +43,6 @@
     'The same account on Bybit, November 30, 2026': 'La misma cuenta en Bybit, 30 de noviembre de 2026',
     "Manuel Avila's AutoBot dashboard on December 1, 2026": 'Panel de AutoBot de Manuel Avila al 1 de diciembre de 2026',
     'The same account on Bybit on November 30, 2026: total assets 329,125.47 USD': 'La misma cuenta en Bybit el 30 de noviembre de 2026: activos totales 329,125.47 USD',
-    'All client results →': 'Todos los resultados de clientes →',
     'Capital you plan to put to work *': 'Capital que piensas poner a trabajar *',
     'Under $25,000': 'Menos de $25,000',
     '$25,000 to $100,000': '$25,000 a $100,000',

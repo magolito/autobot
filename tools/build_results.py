@@ -74,6 +74,22 @@ main=f'''<header class="page-header rx-hero">
   <div class="rx-stat"><span class="rx-k" data-scramble>Average time</span><b class="rx-v" data-count="{avg_m}" data-fmt="mo">{avg_m} months</b></div>
 </section>
 
+<section class="macct" id="manuel" aria-labelledby="macct-h">
+  <div class="macct-head">
+    <h2 id="macct-h">Manuel Avila's account</h2>
+    <div class="macct-kpis">
+      <div><span>Invested</span><b>$100,000</b></div>
+      <div><span>Value @@ASOF@@</span><b>$329,000</b></div>
+      <div><span>Total return</span><b class="up">+229%</b></div>
+      <div><span>Below its 180-day high</span><b class="dn">−10.9%</b></div>
+    </div>
+  </div>
+  <div class="macct-shots">
+    <figure><img src="img/founder-dashboard.jpg" width="1920" height="1200" loading="lazy" alt="Manuel Avila's AutoBot dashboard on December 1, 2026"><figcaption>AutoBot dashboard, December 1, 2026</figcaption></figure>
+    <figure class="macct-ex"><img src="img/founder-bybit.jpg" width="954" height="954" loading="lazy" alt="The same account on Bybit on November 30, 2026: total assets 329,125.47 USD"><figcaption>The same account on Bybit, November 30, 2026</figcaption></figure>
+  </div>
+</section>
+
 <figure class="slope" id="slope">
   <svg class="slope-svg" id="slope-svg" role="img" aria-labelledby="slope-title slope-desc">
     <title id="slope-title">Each client's account, from starting amount to @@ASOF@@ value</title>
