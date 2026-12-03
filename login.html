@@ -310,8 +310,8 @@ document.getElementById('login-btn').addEventListener('click', function() {
   var si = Clerk.signIn || Clerk.client.signIn;
   si.create({ strategy: 'password', identifier: email, password: pw })
     .then(function(r) {
-      if (r.status === 'complete') return Clerk.setActive({ session: r.createdSessionId });
-      if (r.status === 'needs_second_factor') {
+      if (r.status === 'complete') return Clerk.setActive({ session: r.createdSessionId }).then(function(){ return 'done'; });
+      if (r.status === 'needs_second_factor' || r.status === 'needs_client_trust') {
         _pending = r;
         var factors = r.supportedSecondFactors || [];
         var emailF = factors.find(function(f){ return f.strategy === 'email_code'; });
@@ -326,11 +326,11 @@ document.getElementById('login-btn').addEventListener('click', function() {
         }
         setBtn('login-btn', 'Access Dashboard →', false);
         show('screen-2fa');
-        return;
+        return 'code';          // wait here for the emailed code; do not leave the page
       }
       throw new Error('Sign-in incomplete: ' + r.status);
     })
-    .then(function() { window.location.href = 'dashboard.html'; })
+    .then(function(next) { if (next === 'done') window.location.href = 'dashboard.html'; })
     .catch(function(e) {
       setBtn('login-btn', 'Access Dashboard →', false);
       var msg = 'Incorrect email or password.';
