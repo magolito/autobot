@@ -334,8 +334,9 @@
       'La ganancia es el valor actual de la cuenta más los retiros, comparado con el total invertido, incluido cualquier dinero agregado después.',
     'Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.':
       'El rendimiento pasado no garantiza resultados futuros. Operar cripto implica un riesgo sustancial de pérdida. AutoBot no es asesoría de inversión.',
-    "Results vary by account. Some accounts have experienced drawdowns (the largest shown on Manuel Avila's account is 11.2% from peak).":
-      'Los resultados varían según la cuenta. Algunas cuentas han tenido caídas (la mayor, en la cuenta de Manuel Avila, es de 11.2% desde su punto más alto).',
+    'Results vary by account. The largest drawdown shown on an individual account (owner’s) is 11.2% from peak.':
+      'Los resultados varían según la cuenta. La mayor caída en una cuenta individual (la del dueño) es de 11.2% desde su punto más alto.',
+    'Largest drop from peak: 11.2%. Current drop from peak: 9.9%.': 'Mayor caída desde el máximo: 11.2%. Caída actual desde el máximo: 9.9%.',
     'Results vary with market conditions, capital, plan and the risk level each client chooses. Past performance does not guarantee future results.':
       'Los resultados varían según las condiciones del mercado, el capital, el plan y el nivel de riesgo que elige cada cliente. El rendimiento pasado no garantiza resultados futuros.',
     'Trading crypto involves substantial risk of loss. AutoBot is not investment advice.':
@@ -428,8 +429,11 @@
     [/^(.+) \(owner\)$/, function (m) { return m[1] + ' (dueño)'; }],
     [/^All (\w+) accounts$/, function (m) { return 'Las ' + num(m[1]) + ' cuentas'; }],
     [/^These (\w+) accounts$/, function (m) { return 'Estas ' + num(m[1]) + ' cuentas'; }],
-    [/^Figures are as of (\w+) (\d{1,2}), (\d{4}) and shown with each client's consent\. Manuel Avila's own account is included and labelled\.$/, function (m) {
-      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + ' y mostradas con el consentimiento de cada cliente. La cuenta propia de Manuel Avila está incluida e identificada. Los testimonios están traducidos del inglés.';
+    [/^Figures as of (\w+) (\d{1,2}), (\d{4})\. Gain includes withdrawals\. Past performance does not guarantee future results\. Trading crypto involves substantial risk of loss\. AutoBot is not investment advice\.$/, function (m) {
+      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + '. La ganancia incluye los retiros. El rendimiento pasado no garantiza resultados futuros. Operar cripto implica un riesgo sustancial de pérdida. AutoBot no es asesoría de inversión. Los testimonios están traducidos del inglés.';
+    }],
+    [/^Each line shows starting capital to (\w+) (\d{4}) value\. Paths between points are not shown\.$/, function (m) {
+      return 'Cada línea muestra del capital inicial al valor de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[2] + '. No se muestra el recorrido entre los puntos.';
     }],
     [new RegExp("^Each client's account, from starting amount to " + MON + ' (\\d{4}) value$'), function (m) { return 'La cuenta de cada cliente, del monto inicial al valor de ' + my(m[1], m[2]); }],
     [/^(.+): (\$[\d,]+) to (\$[\d,]+), \+[\d.]+%(; .+: \$[\d,]+ to \$[\d,]+, \+[\d.]+%)*\.$/, function (m) { return m[0].replace(/ to \$/g, ' a $'); }],

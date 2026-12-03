@@ -384,6 +384,10 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
 @media (max-width: 1024px) and (min-width: 769px) { .rx-risk { margin-left: 40px; margin-right: 40px; } }
 @media (max-width: 768px) { .rx-risk { margin: 14px 24px 22px; } }
 
+.notes-p { margin: 12px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--gray); }
+.slope-cap { margin: 10px 0 0; font-size: 12.5px; color: var(--gray); }
+.row-risk { font-size: 12.5px; }
+
 </style>
 </head>
 <body>
@@ -419,13 +423,14 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
   <div class="rx-stat"><span class="rx-k" data-scramble>Combined gain</span><b class="rx-v up" data-count="282.6" data-fmt="pct">+282.6%</b></div>
   <div class="rx-stat"><span class="rx-k" data-scramble>Average time</span><b class="rx-v" data-count="36" data-fmt="mo">36 months</b></div>
 </section>
-<p class="rx-risk">Results vary by account. Some accounts have experienced drawdowns (the largest shown on Manuel Avila's account is 11.2% from peak).</p>
+<p class="rx-risk">Results vary by account. The largest drawdown shown on an individual account (owner’s) is 11.2% from peak.</p>
 
 <figure class="slope" id="slope">
   <svg class="slope-svg" id="slope-svg" role="img" aria-labelledby="slope-title slope-desc">
     <title id="slope-title">Each client's account, from starting amount to Dec 2026 value</title>
     <desc id="slope-desc">Kevin Harsh: $60,000 to $242,000, +370.0%; Manuel Avila: $100,000 to $329,000, +229.0%; Abhi Jacknoshi: $100,000 to $287,000, +287.0%; Daniel Gonzalez: $30,000 to $139,000, +363.3%; Camilo Perez: $18,000 to $105,000, +483.3%; Aero: $345,000 to $1,345,995, +290.1%; Nick: $25,000 to $88,689, +254.8%; pvffy: $65,000 to $165,968, +155.3%.</desc>
   </svg>
+  <figcaption class="slope-cap">Each line shows starting capital to December 2026 value. Paths between points are not shown.</figcaption>
 </figure>
 
 <figure class="pull rx-quotes" id="rx-quotes" aria-roledescription="carousel">
@@ -547,7 +552,7 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
     </details>
     <details class="row" id="client-manuel" data-id="manuel" data-gain="229.0" data-size="329000" data-total="329000" data-months="44" data-ex="bybit" style="--m:0.569">
       <summary>
-        <span><span class="row-name">Manuel Avila</span><span class="row-meta"><span class="founder">Owner’s account</span></span></span>
+        <span><span class="row-name">Manuel Avila</span><span class="row-meta"><span class="founder">Owner’s account</span></span><span class="row-meta row-risk">Largest drop from peak: 11.2%. Current drop from peak: 9.9%.</span></span>
         <span class="num n-start">$100,000</span>
         <span class="num n-end" data-from="$100K">$329,000</span>
         <span class="num gain">+229.0%</span>
@@ -588,11 +593,7 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
 
 <section class="notes" aria-labelledby="notes-h">
   <p id="notes-h" class="notes-h">Notes</p>
-  <ol>
-    <li>Figures are as of December 1, 2026 and shown with each client's consent. Manuel Avila's own account is included and labelled.</li>
-    <li>Gain is the current account value plus any withdrawals, compared with the total amount invested, including any money added later.</li>
-    <li>Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</li>
-  </ol>
+  <p class="notes-p">Figures as of December 1, 2026. Gain includes withdrawals. Past performance does not guarantee future results. Trading crypto involves substantial risk of loss. AutoBot is not investment advice.</p>
 </section>
 
 <div class="cta-band fade-up">
