@@ -9,14 +9,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoBot">
 <meta property="og:title" content="AutoBot — Algorithmic Crypto Trading">
-<meta property="og:description" content="A proven strategy, running while you sleep. Fully automated crypto trading that never touches your funds — connects directly to your own exchange account, 24/7.">
+<meta property="og:description" content="A trend-following crypto strategy that runs in your own exchange account, 24/7. Fully automated, and it never touches your funds.">
 <meta property="og:url" content="https://autobot.trading/">
 <meta property="og:image" content="https://autobot.trading/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AutoBot — Algorithmic Crypto Trading">
-<meta name="twitter:description" content="A proven strategy, running while you sleep. Fully automated crypto trading that never touches your funds.">
+<meta name="twitter:description" content="A trend-following crypto strategy that runs in your own exchange account. Fully automated, and it never touches your funds.">
 <meta name="twitter:image" content="https://autobot.trading/og-image.jpg">
 <script src="i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -902,6 +902,24 @@ nav{
 .nav-lang:hover{background:rgba(14,14,12,.06)}
 .nav-lang-m{display:none;margin-left:auto;margin-right:10px}
 @media(max-width:768px){.nav-lang-m{display:inline-block}}
+
+.engine-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;margin:26px auto 22px}
+.engine-rule{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.86);background:rgba(255,255,255,.03);text-align:left}
+.engine-rule span{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:rgba(216,201,163,.8);margin-bottom:8px}
+.founder{background:#0a0a08;padding:96px 64px;position:relative;z-index:2}
+.founder-head{max-width:1180px;margin:0 auto 34px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.founder .section-h2{color:#fff;margin:0}
+.founder-kpis{display:flex;gap:34px;flex-wrap:wrap}
+.founder-kpis span{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);margin-bottom:6px}
+.founder-kpis b{font-family:'DM Mono',monospace;font-weight:500;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.founder-kpis b.up{color:#4ade80}.founder-kpis b.dn{color:#f0776b}
+.founder-shots{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.6fr .62fr;gap:18px;align-items:start}
+.founder-shots figure{margin:0}
+.founder-shots img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.14)}
+.founder-shots figcaption{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.42);margin-top:10px}
+.founder-link{display:block;max-width:1180px;margin:26px auto 0;color:#fff;font-size:14px;text-decoration:none;border-bottom:none}
+.founder-link:hover{opacity:.7}
+@media(max-width:900px){.engine-rules{grid-template-columns:1fr}.founder{padding:64px 22px}.founder-shots{grid-template-columns:1fr}.founder-ex{max-width:340px}.founder-kpis{gap:22px}.founder-kpis b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -913,7 +931,7 @@ nav{
     <a href="plans.html" class="nav-link">Plans</a>
     <a href="login.html" class="nav-link">Client login</a>
     <a href="?lang=es" class="nav-lang" data-lang-switch="long" hreflang="es" lang="es">Español</a>
-    <a href="#contact" class="nav-cta">Start Investing</a>
+    <a href="#contact" class="nav-cta">Apply for a call</a>
   </div>
   <a href="?lang=es" class="nav-lang nav-lang-m" data-lang-switch="long" hreflang="es" lang="es">Español</a>
   <button class="nav-hamburger" id="nav-hamburger" onclick="toggleMenu()" aria-label="Menu">
@@ -926,17 +944,17 @@ nav{
   <a href="plans.html" class="mobile-link">Plans</a>
   <a href="login.html" class="mobile-link">Client login</a>
   <a href="?lang=es" class="mobile-link" data-lang-switch="long" hreflang="es" lang="es">Español</a>
-  <a href="#contact" class="mobile-link cta" onclick="closeMobileMenu()">Start Investing →</a>
+  <a href="#contact" class="mobile-link cta" onclick="closeMobileMenu()">Apply for a call →</a>
 </div>
 
 <section class="hero">
   <canvas id="hero-3d" style="position:absolute;top:0;right:0;width:52%;height:100%;pointer-events:none;z-index:1;"></canvas>
   <div class="hero-content">
-    <h1 class="fade-up">A proven strategy,<br>running <em>while<br>you sleep.</em></h1>
+    <h1 class="fade-up">Your capital, on a<br>trend-following strategy,<br><em>in your own account.</em></h1>
     <div class="hero-row fade-up">
       <p class="hero-sub" data-i18n="hero-sub">AutoBot connects to <strong>Bybit</strong> and <strong>Hyperliquid</strong> (plus <strong>Binance</strong> on Pro) through a secure API and runs our trading strategy in your account automatically — every minute of every day, without you having to touch a thing.</p>
       <div class="hero-right">
-        <a href="#contact" class="btn-primary">Start Investing →</a>
+        <a href="#contact" class="btn-primary">Apply for a call →</a>
       </div>
     </div>
   </div>
@@ -946,8 +964,13 @@ nav{
 
 <!-- ENGINE SCHEMATIC — circuit-style pipeline, inspired by dark trading-infra diagrams -->
 <section class="engine" id="engine">
-  <div class="engine-title fade-up">How AutoBot actually works.<span class="engine-cursor"></span></div>
-  <p class="engine-lede fade-up">It watches the market, and when it sees a setup it takes one trade through four steps. Follow one below.</p>
+  <div class="engine-title fade-up">How AutoBot works.<span class="engine-cursor"></span></div>
+  <div class="engine-rules fade-up">
+    <div class="engine-rule"><span>01</span>It follows the market's trend, up and down.</div>
+    <div class="engine-rule"><span>02</span>It enters in small parts and adds with each confirmation.</div>
+    <div class="engine-rule"><span>03</span>It takes profit in parts and cuts back when the trend changes.</div>
+  </div>
+  <p class="engine-lede fade-up">Below is an example of one trade moving through its four steps.</p>
 
   <div class="engine-subrow-label first fade-up"><span class="engine-step-no">01</span>What it watches</div>
 
@@ -1081,64 +1104,28 @@ nav{
       <p>Choose anywhere between 50% and 100% risk tolerance, and you're live. No further setup needed.</p>
     </div>
   </div>
-  <div class="how-signup">
-    <div class="how-signup-text fade-up" data-i18n="signup-text"><b>Don't have an exchange account yet?</b> Sign up below with our referral link — it's free and only takes a couple of minutes.</div>
-    <div class="how-signup-links fade-up">
-      <a href="https://www.bybit.com/sign-up?affiliate_id=146914&amp;group_id=1514661&amp;group_type=1&amp;ref_code=146914" class="how-signup-link" target="_blank" rel="sponsored noopener">Sign up on Bybit →</a>
-      <a href="https://app.hyperliquid.xyz/join/231115" class="how-signup-link" target="_blank" rel="sponsored noopener">Sign up on Hyperliquid →</a>
-    </div>
-  </div>
 </div>
 
-<div class="calc-teaser">
-  <div class="calc-teaser-row fade-up">
-    <div class="calc-teaser-panel">
-      <div class="ctp-dots"></div>
-      <div class="ctp-scanline"></div>
-      <div class="ctp-head"><span>Live preview</span><span class="ctp-live"><span class="ctp-live-dot"></span>Live</span></div>
-      <div class="ctp-row"><span class="ctp-label">Capital</span><span class="ctp-value" id="ctp-capital">$10,000</span></div>
-      <div class="ctp-slider"><div class="ctp-slider-fill" id="ctp-slider-fill"></div></div>
-      <div class="ctp-row"><span class="ctp-label">Projected</span><span class="ctp-value big" id="ctp-projected">$10,000</span></div>
-    </div>
-    <div class="calc-teaser-body">
-      <div class="calc-teaser-heading">Not sure what amount to begin with?</div>
-      <div class="calc-teaser-text">Try our compounding calculator to see what your capital could grow into over time.</div>
-      <button class="calc-teaser-btn" onclick="openCalculator()">Try the calculator →</button>
+<section class="founder" id="founder">
+  <div class="founder-head fade-up">
+    <h2 class="section-h2">The founder's own account</h2>
+    <div class="founder-kpis">
+      <div><span>Invested</span><b>$100,000</b></div>
+      <div><span>Value Dec 2026</span><b>$329,000</b></div>
+      <div><span>Total return</span><b class="up">+229%</b></div>
+      <div><span>Below its 180-day high</span><b class="dn">−10.9%</b></div>
     </div>
   </div>
-</div>
-
-<div class="calc-overlay" id="calc-overlay" onclick="if(event.target===this) closeCalculator()">
-  <div class="calc-modal">
-    <button class="calc-modal-close" onclick="closeCalculator()" aria-label="Close">✕</button>
-    <div class="calc-modal-title">Compound return calculator</div>
-
-    <div class="calc-field">
-      <label>Starting capital ($)</label>
-      <input type="number" id="calc-capital" value="10000" min="100" step="100" oninput="calcRender()">
-    </div>
-    <div class="calc-field">
-      <label>Duration (months)</label>
-      <input type="number" id="calc-months" value="24" min="1" max="60" step="1" oninput="calcRender()">
-    </div>
-    <div class="calc-plan-toggle">
-      <button class="calc-plan-btn active" id="calc-btn-std" onclick="calcSetPlan('std')">AutoBot</button>
-      <button class="calc-plan-btn" id="calc-btn-pro" onclick="calcSetPlan('pro')">AutoBot Pro</button>
-    </div>
-
-    <div class="calc-output">
-      <div class="calc-output-row"><span>Projected value</span><span class="calc-output-big" id="calc-result">$0</span></div>
-      <div class="calc-output-row"><span>Total return</span><span id="calc-return-pct">+0.0%</span></div>
-      <canvas id="calc-canvas"></canvas>
-    </div>
-
-    <div class="calc-disclaimer" data-i18n="calc-disclaimer">Based on an illustrative fixed monthly rate, not a real trading result. Actual returns vary, compound irregularly, and are never guaranteed. See <a href="results.html">real verified client results →</a></div>
+  <div class="founder-shots fade-up">
+    <figure class="founder-dash"><img src="img/founder-dashboard.jpg" width="1920" height="1200" loading="lazy" alt="Manuel Avila's AutoBot dashboard on December 1, 2026"><figcaption>AutoBot dashboard, December 1, 2026</figcaption></figure>
+    <figure class="founder-ex"><img src="img/founder-bybit.jpg" width="954" height="954" loading="lazy" alt="The same account on Bybit on November 30, 2026: total assets 329,125.47 USD"><figcaption>The same account on Bybit, November 30, 2026</figcaption></figure>
   </div>
-</div>
+  <a href="results.html" class="founder-link fade-up">All client results →</a>
+</section>
 
 <section class="contact" id="contact">
   <div class="contact-left">
-    <h2>Ready to<br><em>start earning?</em></h2>
+    <h2>Apply to<br><em>run AutoBot.</em></h2>
     <p class="contact-sub">Our team will reach out within 24 hours.</p>
   </div>
   <div>
@@ -1153,12 +1140,17 @@ nav{
       </div>
       <div class="form-field"><label for="lead-email">Email address *</label><input id="lead-email" name="email" type="email" placeholder="john@example.com" autocomplete="email" required></div>
       <div class="form-field"><label for="lead-phone">Phone number *</label><input id="lead-phone" name="phone" type="tel" placeholder="+1 (555) 000-0000" autocomplete="tel" required></div>
-      <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option value="Bybit">Bybit</option><option value="Hyperliquid">Hyperliquid</option><option value="Binance">Binance</option><option value="More than one">More than one</option><option value="Neither — just getting started">Neither — just getting started</option></select></div>
-      <button type="submit" class="form-submit">Start Investing →</button>
+      <div class="form-field"><label for="lead-exchange">Which exchange do you use?</label><select id="lead-exchange" name="exchange"><option value="" disabled selected>Select one</option><option value="Bybit">Bybit</option><option value="Hyperliquid">Hyperliquid</option><option value="Binance">Binance</option><option value="More than one">More than one</option></select></div>
+      <div class="form-field"><label for="lead-capital">Capital you plan to put to work *</label><select id="lead-capital" name="capital" required><option value="" disabled selected>Select one</option><option value="Under $25,000">Under $25,000</option><option value="$25,000 to $100,000">$25,000 to $100,000</option><option value="$100,000 to $500,000">$100,000 to $500,000</option><option value="Over $500,000">Over $500,000</option></select></div>
+      <div class="field-group">
+        <div class="form-field"><label for="lead-horizon">Can it stay invested for a year? *</label><select id="lead-horizon" name="horizon" required><option value="" disabled selected>Select one</option><option value="Yes, a year or more">Yes, a year or more</option><option value="Less than a year">Less than a year</option></select></div>
+        <div class="form-field"><label for="lead-experience">Investing experience *</label><select id="lead-experience" name="experience" required><option value="" disabled selected>Select one</option><option value="New to crypto">New to crypto</option><option value="I hold crypto">I hold crypto</option><option value="I trade actively">I trade actively</option></select></div>
+      </div>
+      <button type="submit" class="form-submit">Apply →</button>
       <p class="form-status" role="status" aria-live="polite" hidden style="font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.04em;line-height:1.6;color:rgba(255,255,255,0.6);margin:0"></p>
       </form>
       <div class="contact-or"><div class="contact-or-line"></div><span class="contact-or-text">or</span><div class="contact-or-line"></div></div>
-      <a class="btn-calendar" style="text-decoration:none;line-height:normal;box-sizing:border-box;justify-content:center" href="mailto:autobottradingai@gmail.com?subject=Book%20a%2020-min%20call&amp;body=Hi%20AutoBot%20team%2C%0A%0AI%27d%20like%20to%20book%20a%2020-minute%20call.%0A%0AName%3A%20%0APhone%3A%20%0ABest%20days%2Ftimes%20(ET)%3A%20%0AExchange%20(Bybit%20%2F%20Hyperliquid%20%2F%20Binance%20%2F%20none%20yet)%3A%20%0A">📅 &nbsp;Book a 20-min call directly</a>
+      <a class="btn-calendar" style="text-decoration:none;line-height:normal;box-sizing:border-box;justify-content:center" href="mailto:autobottradingai@gmail.com?subject=Book%20a%2020-min%20call&amp;body=Hi%20AutoBot%20team%2C%0A%0AI%27d%20like%20to%20book%20a%2020-minute%20call.%0A%0AName%3A%20%0APhone%3A%20%0ABest%20days%2Ftimes%20(ET)%3A%20%0AExchange%20(Bybit%20%2F%20Hyperliquid%20%2F%20Binance)%3A%20%0ACapital%20you%20plan%20to%20put%20to%20work%3A%20%0A">📅 &nbsp;Book a 20-min call directly</a>
     </div>
   </div>
 </section>
@@ -1169,7 +1161,8 @@ nav{
       </div>
   <div class="faq-right">
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Is my capital safe? What if the bot makes a bad trade?<span class="faq-icon">+</span></div><div class="faq-a">AutoBot runs a rules-based strategy built and managed by our team — it doesn't improvise. You choose your risk level, and stop-losses, position size limits and drawdown limits are enforced automatically on every trade. The bot cannot access or withdraw your funds — it only places orders. Your capital stays on your exchange at all times.</div></div>
-    <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">What is the minimum capital required?<span class="faq-icon">+</span></div><div class="faq-a">There's no hard minimum set by AutoBot. In practice, most clients start with $5,000–$10,000 to allow meaningful position sizing. Our team will help you understand what makes sense for your situation on the onboarding call.</div></div>
+    <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Who is AutoBot for?<span class="faq-icon">+</span></div><div class="faq-a">Investors who can leave their capital working for at least a year. The strategy follows trends, and trends take time; some months are down. We go over the right amount for your situation on the call.</div></div>
+    <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">What does it do when the market rises, and when it falls?<span class="faq-icon">+</span></div><div class="faq-a">It follows the trend in both directions: it buys when the market is trending up and sells short when it is trending down. It builds a position in parts, takes profit in parts, and cuts back when the trend changes.</div></div>
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Can I pause or stop it at any time?<span class="faq-icon">+</span></div><div class="faq-a">Yes. You can pause, adjust, or stop at any time from your dashboard. You can also revoke API keys directly from your exchange — which instantly disconnects AutoBot from your account.</div></div>
     <div class="faq-item fade-up"><div class="faq-q" onclick="toggleFaq(this)">Do I need any technical knowledge?<span class="faq-icon">+</span></div><div class="faq-a">None. Our team handles the full setup on your onboarding call. No code, no configuration files, no technical background needed.</div></div>
   </div>
@@ -1179,7 +1172,6 @@ nav{
   <span class="footer-logo">AutoBot</span>
   <div style="display:flex;gap:28px;">
     <a href="results.html" class="footer-link">Client Results →</a>
-    <a href="#calculator" class="footer-link" onclick="openCalculator();return false;">Calculator →</a>
   </div>
   <span class="footer-copy">© 2026 AutoBot</span>
   <p class="footer-risk">Risk disclosure: Trading crypto derivatives involves substantial risk of loss and is not suitable for everyone. You can lose some or all of the capital in your account. Past performance, including client results shown on this site, does not guarantee future results. AutoBot is software that places orders in your own exchange account; it is not investment, tax or legal advice. Availability of exchanges and products depends on where you live.</p>
@@ -1380,108 +1372,6 @@ function handleSubmit(e){
     });
   return false;
 }
-
-/* ── Calculator teaser mini live-preview (cycles a few illustrative scenarios) ── */
-(function(){
-  const capitalEl = document.getElementById('ctp-capital');
-  const projectedEl = document.getElementById('ctp-projected');
-  const fillEl = document.getElementById('ctp-slider-fill');
-  if (!capitalEl || !projectedEl || !fillEl) return;
-  const scenarios = [
-    { capital: 10000, months: 12, rate: 0.025 },
-    { capital: 25000, months: 24, rate: 0.03 },
-    { capital: 5000,  months: 18, rate: 0.025 },
-  ];
-  let idx = 0;
-  function render(){
-    const s = scenarios[idx];
-    const projected = s.capital * Math.pow(1 + s.rate, s.months);
-    capitalEl.style.opacity = 0;
-    projectedEl.style.opacity = 0;
-    setTimeout(() => {
-      capitalEl.textContent = '$' + s.capital.toLocaleString();
-      projectedEl.textContent = '$' + Math.round(projected).toLocaleString();
-      capitalEl.style.opacity = 1;
-      projectedEl.style.opacity = 1;
-    }, 300);
-    fillEl.style.width = Math.min(100, (s.months/36)*100) + '%';
-    idx = (idx + 1) % scenarios.length;
-  }
-  render();
-  setInterval(render, 3400);
-})();
-
-/* ── Compound return calculator (illustrative only) ── */
-let calcPlan = 'std';
-const CALC_RATES = { std: 0.025, pro: 0.035 };
-
-function openCalculator(){
-  document.getElementById('calc-overlay').classList.add('open');
-  calcRender();
-}
-function closeCalculator(){
-  document.getElementById('calc-overlay').classList.remove('open');
-}
-if (location.hash === '#calculator') { openCalculator(); }
-function calcSetPlan(plan){
-  calcPlan = plan;
-  document.getElementById('calc-btn-std').classList.toggle('active', plan === 'std');
-  document.getElementById('calc-btn-pro').classList.toggle('active', plan === 'pro');
-  calcRender();
-}
-function calcRender(){
-  const capitalEl = document.getElementById('calc-capital');
-  const monthsEl = document.getElementById('calc-months');
-  let capital = parseFloat(capitalEl.value);
-  let months = parseInt(monthsEl.value, 10);
-  if (!isFinite(capital) || capital < 0) capital = 0;
-  if (!isFinite(months) || months < 1) months = 1;
-  months = Math.min(months, 60);
-
-  const rate = CALC_RATES[calcPlan];
-  const values = [capital];
-  for (let i = 1; i <= months; i++){ values.push(values[i-1] * (1 + rate)); }
-  const final = values[values.length-1];
-  const pct = capital > 0 ? (final/capital - 1) * 100 : 0;
-
-  document.getElementById('calc-result').textContent = '$' + Math.round(final).toLocaleString();
-  document.getElementById('calc-return-pct').textContent = (pct>=0?'+':'') + pct.toFixed(1) + '%';
-  calcDrawChart(values);
-}
-function calcDrawChart(values){
-  const canvas = document.getElementById('calc-canvas');
-  if (!canvas) return;
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth, h = canvas.clientHeight || 70;
-  canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,w,h);
-
-  const lo = Math.min(...values), hi = Math.max(...values);
-  const range = (hi - lo) || 1;
-  const toX = i => (i/(values.length-1)) * w;
-  const toY = v => h - 6 - ((v-lo)/range) * (h-12);
-
-  const grad = ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,'rgba(180,155,100,0.35)');
-  grad.addColorStop(1,'rgba(180,155,100,0)');
-  ctx.beginPath();
-  ctx.moveTo(toX(0), h);
-  values.forEach((v,i) => ctx.lineTo(toX(i), toY(v)));
-  ctx.lineTo(toX(values.length-1), h);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  values.forEach((v,i) => { i===0 ? ctx.moveTo(toX(i),toY(v)) : ctx.lineTo(toX(i),toY(v)); });
-  ctx.strokeStyle = '#d8c9a3';
-  ctx.lineWidth = 2;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCalculator(); });
 
 /* ── ENGINE SCHEMATIC — live-looking ticking rows ── */
 (function(){

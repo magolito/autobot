@@ -20,11 +20,60 @@
     'Client Results →': 'Resultados de clientes →',
     'Plans': 'Planes',
     'Client login': 'Acceso clientes',
-    'Start Investing': 'Empieza a invertir',
-    'Start Investing →': 'Empieza a invertir →',
+    'Apply for a call': 'Aplica para una llamada',
+    'Apply for a call →': 'Aplica para una llamada →',
+    'Apply →': 'Aplicar →',
     'Menu': 'Menú',
     'Close': 'Cerrar',
     'Notes': 'Notas',
+
+    /* ── home: audit rewrite (Dec 2026) ── */
+    'Your capital, on a': 'Tu capital, con una',
+    'trend-following strategy,': 'estrategia que sigue la tendencia,',
+    'in your own account.': 'en tu propia cuenta.',
+    "It follows the market's trend, up and down.": 'Sigue la tendencia del mercado, al alza y a la baja.',
+    'It enters in small parts and adds with each confirmation.': 'Entra de a poco y suma con cada confirmación.',
+    'It takes profit in parts and cuts back when the trend changes.': 'Toma ganancias por partes y reduce si la tendencia cambia.',
+    'Below is an example of one trade moving through its four steps.': 'Abajo, un ejemplo de una operación pasando por sus cuatro pasos.',
+    "The founder's own account": 'La cuenta del fundador',
+    'Invested': 'Invertido',
+    'Value Dec 2026': 'Valor dic 2026',
+    'Below its 180-day high': 'Bajo su máximo de 180 días',
+    'AutoBot dashboard, December 1, 2026': 'Panel de AutoBot, 1 de diciembre de 2026',
+    'The same account on Bybit, November 30, 2026': 'La misma cuenta en Bybit, 30 de noviembre de 2026',
+    "Manuel Avila's AutoBot dashboard on December 1, 2026": 'Panel de AutoBot de Manuel Avila al 1 de diciembre de 2026',
+    'The same account on Bybit on November 30, 2026: total assets 329,125.47 USD': 'La misma cuenta en Bybit el 30 de noviembre de 2026: activos totales 329,125.47 USD',
+    'All client results →': 'Todos los resultados de clientes →',
+    'Capital you plan to put to work *': 'Capital que piensas poner a trabajar *',
+    'Under $25,000': 'Menos de $25,000',
+    '$25,000 to $100,000': '$25,000 a $100,000',
+    '$100,000 to $500,000': '$100,000 a $500,000',
+    'Over $500,000': 'Más de $500,000',
+    'Can it stay invested for a year? *': '¿Puede quedarse invertido un año? *',
+    'Yes, a year or more': 'Sí, un año o más',
+    'Less than a year': 'Menos de un año',
+    'Investing experience *': 'Experiencia invirtiendo *',
+    'New to crypto': 'Nuevo en cripto',
+    'I hold crypto': 'Tengo cripto',
+    'I trade actively': 'Opero activamente',
+    'Who is AutoBot for?': '¿Para quién es AutoBot?',
+    'Investors who can leave their capital working for at least a year. The strategy follows trends, and trends take time; some months are down. We go over the right amount for your situation on the call.':
+      'Inversionistas que pueden dejar su capital trabajando al menos un año. La estrategia sigue tendencias, y las tendencias toman tiempo; algunos meses son negativos. En la llamada revisamos el monto adecuado para tu caso.',
+    'What does it do when the market rises, and when it falls?': '¿Qué hace cuando el mercado sube y cuando baja?',
+    'It follows the trend in both directions: it buys when the market is trending up and sells short when it is trending down. It builds a position in parts, takes profit in parts, and cuts back when the trend changes.':
+      'Sigue la tendencia en las dos direcciones: compra cuando el mercado va al alza y vende en corto cuando va a la baja. Arma la posición por partes, toma ganancias por partes y reduce si la tendencia cambia.',
+    'A trend-following crypto strategy that runs in your own exchange account, 24/7. Fully automated, and it never touches your funds.':
+      'Una estrategia de cripto que sigue la tendencia y opera en tu propia cuenta del exchange, 24/7. Totalmente automatizada, y nunca toca tus fondos.',
+    'A trend-following crypto strategy that runs in your own exchange account. Fully automated, and it never touches your funds.':
+      'Una estrategia de cripto que sigue la tendencia y opera en tu propia cuenta del exchange. Totalmente automatizada, y nunca toca tus fondos.',
+
+    /* ── client quotes (translated from English) ── */
+    "“I was skeptical at first. Watching it trade while I'm at work, sleeping, traveling… I can't imagine trading any other way.”":
+      '“Al principio era escéptico. Verlo operar mientras trabajo, duermo o viajo… no me imagino operando de otra forma.”',
+    '“Bot hitting TON, MORPHO and a few others in the past few days… It is so good.”':
+      '“El bot acertando en TON, MORPHO y algunas otras en los últimos días… Es buenísimo.”',
+    '“I love this product. I got in at a great time and as a long-term investor with no futures trading knowledge, this was the best option for me.”':
+      '“Me encanta este producto. Entré en un gran momento y, como inversionista de largo plazo sin conocimiento de futuros, esta fue la mejor opción para mí.”',
 
     /* ── page titles and descriptions ── */
     'AutoBot — Algorithmic Crypto Trading': 'AutoBot — Trading algorítmico de cripto',
@@ -48,7 +97,7 @@
     'you sleep.': 'duermes.',
 
     /* ── home: how it works panels ── */
-    'How AutoBot actually works.': 'Cómo funciona AutoBot en realidad.',
+    'How AutoBot works.': 'Cómo funciona AutoBot.',
     'It watches the market, and when it sees a setup it takes one trade through four steps. Follow one below.': 'Vigila el mercado y, cuando ve una oportunidad, lleva una operación por cuatro pasos. Sigue una aquí abajo.',
     'One trade, start to finish': 'Una operación, de principio a fin',
     'Live prices from the exchange.': 'Precios en vivo del exchange.',
@@ -131,8 +180,8 @@
     'Total return': 'Retorno total',
 
     /* ── home: contact form ── */
-    'Ready to': '¿Listo para',
-    'start earning?': 'empezar a ganar?',
+    'Apply to': 'Aplica para',
+    'run AutoBot.': 'operar con AutoBot.',
     'Our team will reach out within 24 hours.': 'Nuestro equipo te contactará en menos de 24 horas.',
     'First name *': 'Nombre *',
     'Last name *': 'Apellido *',
@@ -375,8 +424,8 @@
     [/^(.+) \(owner\)$/, function (m) { return m[1] + ' (dueño)'; }],
     [/^All (\w+) accounts$/, function (m) { return 'Las ' + num(m[1]) + ' cuentas'; }],
     [/^These (\w+) accounts$/, function (m) { return 'Estas ' + num(m[1]) + ' cuentas'; }],
-    [/^Figures are as of (\w+) (\d{1,2}), (\d{4}), provided by each client and shown with their consent\. The founder's account is included and labelled\.$/, function (m) {
-      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + ', proporcionadas por cada cliente y mostradas con su consentimiento. La cuenta del fundador está incluida e identificada.';
+    [/^Figures are as of (\w+) (\d{1,2}), (\d{4})\. Each balance is the one reported from the client's own exchange account, shown with their consent\. The founder's account is included and labelled\.$/, function (m) {
+      return 'Cifras al ' + m[2] + ' de ' + (MONTH_LONG[m[1]] || m[1]) + ' de ' + m[3] + '. Cada saldo es el reportado desde la cuenta del cliente en su exchange, mostrado con su consentimiento. La cuenta del fundador está incluida e identificada. Los testimonios están traducidos del inglés.';
     }],
     [new RegExp("^Each client's account, from starting amount to " + MON + ' (\\d{4}) value$'), function (m) { return 'La cuenta de cada cliente, del monto inicial al valor de ' + my(m[1], m[2]); }],
     [/^(.+): (\$[\d,]+) to (\$[\d,]+), \+[\d.]+%(; .+: \$[\d,]+ to \$[\d,]+, \+[\d.]+%)*\.$/, function (m) { return m[0].replace(/ to \$/g, ' a $'); }],
@@ -414,7 +463,7 @@
   }
   function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
   var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, BLOCKQUOTE: 1, CODE: 1 };
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1 };
 
   function skipped(node) {
     for (var el = node.nodeType === 1 ? node : node.parentNode; el && el.nodeType === 1; el = el.parentNode) {
