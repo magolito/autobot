@@ -941,6 +941,48 @@ nav{
 .contact-form{gap:16px}
 .form-field input,.form-field select{padding:13px 16px}
 .form-submit{margin-top:8px}
+
+/* ── Mobile pass ── */
+.m-cta{display:none}
+@media(max-width:768px){
+  /* the four trade stages become a swipeable row that follows the trade */
+  .engine-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:12px;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none}
+  .engine-row::-webkit-scrollbar{display:none}
+  .engine-row > .engine-panel{flex:0 0 86%;scroll-snap-align:center}
+  .engine-row > .engine-connector{display:none}
+  .engine-dots{display:flex;justify-content:center;gap:7px;margin-top:8px}
+  .engine-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .25s,width .25s}
+  .engine-dots i.on{background:#d8c9a3;width:18px;border-radius:3px}
+  /* small labels were too small to read on a phone */
+  .engine-panel-label,.engine-status,.kv-k,.sig-label,.engine-subrow-label,.er-k,.ex-log{font-size:10px!important}
+  .kv-v,.sig-val{font-size:12px!important}
+  .engine-panel-sub,.engine-panel p{font-size:13.5px!important}
+  /* steps */
+  .how{padding:52px 24px 30px}
+  .flow-step,.flow-step + .flow-step{padding:22px 0 24px}
+  .flow-no{font-size:38px;margin-bottom:14px}
+  .flow-vis{margin-bottom:16px;min-height:0}
+  .flow-step p{max-width:none}
+  /* apply */
+  .contact{padding:56px 20px 64px;gap:30px}
+  .contact-sub{margin-bottom:22px}
+  .apply-next{margin-bottom:22px}
+  .apply-next li{padding:13px 0;font-size:15px}
+  .contact-form{padding:18px;gap:12px}
+  .contact-form .field-group:first-of-type{grid-template-columns:1fr 1fr;gap:10px}
+  .contact > *,.contact-form,.field-group,.form-field{min-width:0}
+  .form-field input,.form-field select{width:100%;min-width:0;box-sizing:border-box}
+  .contact-sub,.apply-next{max-width:100%}
+  /* 16px stops iOS from zooming the page when a field is tapped */
+  .form-field input,.form-field select,.form-field textarea{font-size:16px;padding:13px 14px}
+  .form-submit{padding:17px 24px}
+  .faq{padding-bottom:96px}
+  /* always-reachable apply button */
+  .m-cta{display:flex;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;align-items:center;justify-content:center;height:52px;border-radius:999px;background:#f2f1ed;color:#0e0e0c;font-size:15px;font-weight:500;text-decoration:none;box-shadow:0 12px 32px -10px rgba(0,0,0,.6),0 0 0 1px rgba(14,14,12,.08);transform:translateY(140%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .m-cta.show{transform:none}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(min-width:769px){.engine-dots{display:none}}
 </style>
 </head>
 <body>
@@ -1175,6 +1217,8 @@ nav{
   </div>
 </section>
 
+<a href="#contact" class="m-cta" id="m-cta">Apply for a call →</a>
+
 <footer>
   <span class="footer-logo">AutoBot</span>
   <div style="display:flex;gap:28px;">
@@ -1379,6 +1423,41 @@ function handleSubmit(e){
     });
   return false;
 }
+
+/* ── Mobile: sticky apply button, and the trade row follows the active stage ── */
+(function(){
+  var mq = matchMedia('(max-width:768px)');
+  var cta = document.getElementById('m-cta'), contact = document.getElementById('contact'), hero = document.querySelector('.hero');
+  function place(){
+    if (!cta) return;
+    var c = contact.getBoundingClientRect(), menu = document.getElementById('mobile-menu');
+    var past = hero.getBoundingClientRect().bottom < 80, inForm = c.top < innerHeight - 120 && c.bottom > 120;
+    cta.classList.toggle('show', mq.matches && past && !inForm && !(menu && menu.classList.contains('open')));
+  }
+  addEventListener('scroll', place, {passive:true}); addEventListener('resize', place); place();
+  var mm = document.getElementById('mobile-menu'); if (mm) new MutationObserver(place).observe(mm, {attributes:true, attributeFilter:['class']});
+
+  var row = document.querySelector('.engine-row'); if (!row) return;
+  var panels = [].slice.call(row.querySelectorAll('.engine-panel'));
+  var dots = document.createElement('div'); dots.className = 'engine-dots'; dots.setAttribute('aria-hidden','true');
+  panels.forEach(function(){ dots.appendChild(document.createElement('i')); });
+  row.parentNode.insertBefore(dots, row.nextSibling);
+  var touched = 0;
+  row.addEventListener('touchstart', function(){ touched = Date.now(); }, {passive:true});
+  function mark(){
+    var mid = row.scrollLeft + row.clientWidth / 2, best = 0, bd = 1e9;
+    panels.forEach(function(p, i){ var d = Math.abs(p.offsetLeft - row.offsetLeft + p.offsetWidth / 2 - mid); if (d < bd){ bd = d; best = i; } });
+    [].forEach.call(dots.children, function(d, i){ d.classList.toggle('on', i === best); });
+  }
+  row.addEventListener('scroll', mark, {passive:true}); mark();
+  panels.forEach(function(p){
+    new MutationObserver(function(){
+      if (!mq.matches || !p.classList.contains('on') || Date.now() - touched < 6000) return;
+      var r = row.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      row.scrollTo({left: p.offsetLeft - row.offsetLeft - (row.clientWidth - p.offsetWidth) / 2, behavior: 'smooth'});
+    }).observe(p, {attributes:true, attributeFilter:['class']});
+  });
+})();
 
 /* ── ENGINE SCHEMATIC — live-looking ticking rows ── */
 (function(){

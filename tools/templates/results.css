@@ -259,3 +259,6 @@
   .rx-qstage, .rx-qnav { grid-column: 1; }
   .rx-filter { order: 3; width: 100%; }
 }
+
+/* Mobile pass: one side margin for every block */
+@media (max-width: 768px) { .ledger { margin-left: 24px; margin-right: 24px; } .notes { margin-left: 24px; margin-right: 24px; } }

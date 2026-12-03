@@ -114,6 +114,7 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
 .nav-lang:hover{background:rgba(14,14,12,.06)}
 .nav-lang-m{display:none;margin-left:auto;margin-right:10px}
 @media(max-width:768px){.nav-lang-m{display:inline-block}}
+@media (max-width: 768px) { .cta-band { margin-left: 24px; margin-right: 24px; } }
 
 /* ── RESULTS: lede, slope chart, ledger ── */
 .page-lede { font-family: 'Playfair Display', serif; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.5; color: var(--gray-mid); max-width: 36em; margin-top: 28px; }
@@ -375,6 +376,9 @@ nav { top: 14px; left: 50%; right: auto; transform: translateX(-50%); width: min
   .rx-qstage, .rx-qnav { grid-column: 1; }
   .rx-filter { order: 3; width: 100%; }
 }
+
+/* Mobile pass: one side margin for every block */
+@media (max-width: 768px) { .ledger { margin-left: 24px; margin-right: 24px; } .notes { margin-left: 24px; margin-right: 24px; } }
 
 </style>
 </head>
