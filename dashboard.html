@@ -595,6 +595,8 @@ html.dk footer{margin-top:0;}
 .pd-manual-only{display:none;}
 .pd-manual .pd-manual-only{display:revert;}
 .pd-manual span.pd-manual-only{display:inline;}
+.pd-manual .pd-dl>.pd-manual-only{display:flex;}
+.pd-dl>.pd-manual-only{display:none!important;}.pd-manual .pd-dl>.pd-manual-only{display:flex!important;}
 .pd-risknote{margin:0;padding:10px 16px;border:1px solid rgba(240,119,107,.28);border-radius:12px;background:rgba(240,119,107,.06);color:#e9c3bd;font-size:12.5px;line-height:1.45;}
 .pd-risknote[hidden],.pd-legend[hidden]{display:none!important;}
 .pd-legend{margin:6px 0 0;font:400 9.5px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7f7d76;}
@@ -787,7 +789,6 @@ html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html
         </div>
         <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><div class="eq-marks" id="eq-marks"></div><div class="eq-ylab" id="eq-ylab"></div><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
         <div class="chart-labels-x" id="x-labels"></div>
-        <p class="pd-legend" id="eq-legend" hidden></p>
         <span id="equity-current-val" hidden></span>
       </div>
     </section>
@@ -810,8 +811,6 @@ html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html
             <div class="pd-live-only"><dt>Profit factor</dt><dd id="risk-pf">—</dd></div>
             <div class="pd-live-only"><dt>Status</dt><dd id="risk-health-text">—</dd></div>
           </dl>
-          <p class="pd-risktext pd-manual-only" id="risk-sentence"></p>
-          <p class="pd-risktext pd-riskdisc pd-manual-only">Calculated only from the reported balances. Past performance does not guarantee future results.</p>
         </div>
       </div>
     </section>
@@ -839,7 +838,7 @@ html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html
       <div class="pd-stmt-total"><span>Total result <b id="stmt-total-pnl">—</b></span><span>Invested <b id="stmt-initial-capital">—</b></span></div>
     </section>
 
-    <p class="pd-fine"><span class="pd-manual-only">Return is calculated as current account value plus any withdrawals, compared with total money deposited. All balances are net of exchange fees. </span><span class="pd-model-only">Reported balances are this account's own figures; the path between them is illustrative. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
+    <p class="pd-fine">Past performance does not guarantee future results. Trading crypto involves substantial risk of loss.<span class="pd-model-only"> Chart path between statements is illustrative.</span></p>
   </main>
 
   <!-- kept for the data code; not displayed -->
@@ -1193,8 +1192,7 @@ function drawEquity(days){
   if(mk){var mh='',R=MANUAL_MODE&&window._abRep;
     if(R){var te=d[d.length-1].d.getTime();R.pts.forEach(function(q,i){var t=q.d.getTime();if(t<t0||t>te)return;
       var lx=((pad+(t-t0)/tspan*(W-pad*2))/W*100).toFixed(2),ly=((H-pad-((q.v-mn)/rng)*(H-pad*2))/H*100).toFixed(2);
-      mh+='<i'+(i===R.to?' class="lo"':'')+' style="left:'+lx+'%;top:'+ly+'%"></i>';
-      if(i===R.to&&R.max<0)mh+='<span'+(lx<45?' class="r"':'')+' style="left:'+lx+'%;top:'+ly+'%">Largest drop: −'+Math.abs(R.max).toFixed(1)+'% (between reported balances)</span>';});}
+      mh+='<i style="left:'+lx+'%;top:'+ly+'%"></i>';});}
     mk.innerHTML=mh;}
   var color = d[d.length-1].v>=d[0].v ? '#4ade80' : '#f0776b';
   var grad = color==='#4ade80' ? '0 0 0 0' : '0 0 0 0'; // placeholder
@@ -1444,7 +1442,7 @@ function renderStatements(){
     var row=document.createElement('div');row.className='statement-row';
     row.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex:1;min-width:200px;">'+
       '<div class="stmt-icon">📅</div>'+
-      '<div><div class="stmt-name">'+(s.manual&&s.updated?('Reported balance — '+s.updated.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})):s.label)+'</div><div class="stmt-sub">'+(s.manual?('$'+Math.round(s.close).toLocaleString()+(s.deposit?(', '+(s.deposit>0?'added':'withdrew')+' $'+Math.abs(Math.round(s.deposit)).toLocaleString()):'')):(s.tradeCount+' trades'))+(s.manual?' (':' · ')+'<span class="'+(p?'pd-up':'pd-dn')+'">'+(p?'+':'-')+'$'+Math.abs(Math.round(s.pnl)).toLocaleString()+'</span>'+(s.manual?(' since '+(i===statementsData.length-1?'the start':'previous statement')+')'):'')+'</div></div>'+
+      '<div><div class="stmt-name">'+(s.manual&&s.updated?('Balance statement — '+s.updated.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})):s.label)+'</div><div class="stmt-sub">'+(s.manual?('$'+Math.round(s.close).toLocaleString()+(s.deposit?(', '+(s.deposit>0?'added':'withdrew')+' $'+Math.abs(Math.round(s.deposit)).toLocaleString()):'')):(s.tradeCount+' trades'))+' · <span class="'+(p?'pd-up':'pd-dn')+'">'+(p?'+':'-')+'$'+Math.abs(Math.round(s.pnl)).toLocaleString()+'</span></div></div>'+
       '</div>'+
       '<button class="download-btn" onclick="downloadStatement(\''+s.key+'\')">Download</button>';
     l.appendChild(row);
@@ -1546,9 +1544,8 @@ function updateRiskMonitor(){
   var htx=document.getElementById('risk-health-text');if(htx){htx.textContent=hasCurve?health:'—';}
   if(MANUAL_MODE){
     var pc=function(v){return Math.abs(v).toFixed(1)+'%';},has=window._abRep&&window._abRep.pts.length>=2;
-    var rs=document.getElementById('risk-sentence'),rn=document.getElementById('risk-notice');
-    if(rs)rs.textContent=!has?'':(dd.cur<0?('Currently '+pc(dd.cur)+' below its peak. '):'Currently at its highest reported balance. ')+(dd.max<0?('The largest drop between reported balances was '+pc(dd.max)+'.'):'No drop between reported balances so far.');
-    if(rn){rn.hidden=!(has&&dd.max<0);rn.textContent='This account has fallen as much as '+pc(dd.max)+' from a peak between reported balances. Drops of this size have occurred before, and drops within a month can be larger. Some months are negative.';}
+    var rn=document.getElementById('risk-notice');
+    if(rn){rn.hidden=!(has&&dd.max<0);rn.textContent='This account has experienced drawdowns, including a largest drop of '+pc(dd.max)+' from peak. Crypto trading involves substantial risk of loss.';}
     var sw=document.getElementById('s-winrate');if(sw){var sc=sw.cloneNode(false);sw.parentNode.replaceChild(sc,sw);}   // drops any count-up still running on the old tile
     set('s-winrate',has?((dd.cur<0?'−':'')+pc(dd.cur)):'—',dd.cur<0?'var(--red)':null);
   }
@@ -1980,10 +1977,9 @@ function renderManualAccount(m){
   setT('sub-capital',[added?('Includes $'+Math.round(added).toLocaleString()+' added later'):'',withdrawn?('$'+Math.round(withdrawn).toLocaleString()+' withdrawn so far'):''].filter(Boolean).join(' · '));
   var repCh=periodsOf(realSnaps).filter(function(x){return !x.multi;}),repUp=repCh.filter(function(x){return x.pnl>0;}).length;
   setT('lbl-winrate','Current drop from peak');
-  setT('s-winrate-sub','From the highest reported balance');
-  setT('risk-title','Risk from reported balances');
-  setT('risk-pos',repCh.length?(repUp+' of '+repCh.length+' reported changes'):'—');
-  var lg=document.getElementById('eq-legend');if(lg){lg.hidden=false;lg.innerHTML='<i></i>Dots = reported balances.'+(hasModel?' Connecting line is illustrative.':'');}
+  setT('s-winrate-sub','');
+  setT('risk-title','Risk metrics');
+  setT('risk-pos',repCh.length?(repUp+' of '+repCh.length):'—');
   document.getElementById('dashboard-screen').classList.toggle('pd-modeled',hasModel);
   setT('monthly-note','Change in balance each month, not counting money added or withdrawn.');
   setT('activity-title','Monthly updates');
