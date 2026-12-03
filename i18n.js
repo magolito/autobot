@@ -63,6 +63,10 @@
     'A trend-following crypto strategy that runs in your own exchange account. Fully automated, and it never touches your funds.':
       'Una estrategia de cripto que sigue la tendencia y opera en tu propia cuenta del exchange. Totalmente automatizada, y nunca toca tus fondos.',
 
+    'We review your application': 'Revisamos tu aplicación',
+    'A 20-minute call with our team': 'Una llamada de 20 minutos con nuestro equipo',
+    'Setup in your own exchange account': 'Configuración en tu propia cuenta del exchange',
+
     /* ── client quotes (translated from English) ── */
     "“I was skeptical at first. Watching it trade while I'm at work, sleeping, traveling… I can't imagine trading any other way.”":
       '“Al principio era escéptico. Verlo operar mientras trabajo, duermo o viajo… no me imagino operando de otra forma.”',
