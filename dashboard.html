@@ -591,6 +591,45 @@ html.dk footer{margin-top:0;}
   /* live accounts have trades and positions too, so they scroll below the first screen */
   html.dk .pd:not(.pd-manual) .pd-chart{min-height:44vh;}
 }
+/* Reported-balance risk view (monthly-figures accounts) */
+.pd-manual-only{display:none;}
+.pd-manual .pd-manual-only{display:revert;}
+.pd-manual span.pd-manual-only{display:inline;}
+.pd-manual .pd-dl>.pd-manual-only{display:flex;}
+.pd-dl>.pd-manual-only{display:none!important;}.pd-manual .pd-dl>.pd-manual-only{display:flex!important;}
+.pd-risknote{margin:0;padding:10px 16px;border:1px solid rgba(240,119,107,.28);border-radius:12px;background:rgba(240,119,107,.06);color:#e9c3bd;font-size:12.5px;line-height:1.45;}
+.pd-risknote[hidden],.pd-legend[hidden]{display:none!important;}
+.pd-legend{margin:6px 0 0;font:400 9.5px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7f7d76;}
+.pd-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2f1ed;margin-right:6px;vertical-align:0;}
+.eq-marks{position:absolute;inset:0;pointer-events:none;}
+.eq-marks i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f2f1ed;box-shadow:0 0 0 3px rgba(9,9,8,.85);}
+.eq-marks i.lo{background:#f0776b;}
+.eq-marks span.r{transform:translate(8px,10px);}
+.eq-marks span{position:absolute;transform:translate(-100%,10px);padding:3px 8px;border-radius:6px;background:rgba(9,9,8,.88);border:1px solid rgba(240,119,107,.4);color:#f0b3ab;font:400 10px 'DM Mono',monospace;letter-spacing:.02em;white-space:nowrap;}
+.pd-risktext{margin:7px 0 0;font-size:11.5px;line-height:1.4;color:var(--gray);}
+#risk-pos{font-family:inherit!important;font-size:12px!important;white-space:nowrap;}
+.pd-riskdisc{font-size:10.5px;opacity:.8;margin-top:4px;}
+html.dk .pd-manual .pd-who{order:-3;}html.dk .pd-manual .pd-chart{order:-2;}html.dk .pd-manual .pd-risknote{order:-1;}
+@media (min-width:1100px) and (min-height:700px){
+  html.dk .pd-manual .pd-main{grid-template-rows:auto minmax(190px,1fr) auto auto minmax(262px,1.05fr) auto;}
+  html.dk .pd-manual .pd-who{grid-row:1;}
+  html.dk .pd-manual .pd-chart{grid-row:2;}
+  html.dk .pd-manual #tab-overview>.pd-risknote{grid-column:1/9;grid-row:3;}
+  html.dk .pd-manual #tab-overview>.pd-stats{grid-column:1/9;grid-row:4;}
+  html.dk .pd-manual #tab-analytics{grid-row:5;}
+  html.dk .pd-manual #tab-statements{grid-row:2/6;}
+  html.dk .pd-manual .pd-fine{grid-row:7;}
+  html.dk .pd-manual.pd-has-pos .pd-main{grid-template-rows:auto minmax(340px,44vh) auto auto minmax(230px,28vh) auto auto;}
+  html.dk .pd-manual.pd-has-pos #tab-possnap{grid-row:6;}
+  html.dk .pd-manual .pd-stats>div,html.dk .pd-manual .pd-stats>div+div{padding:11px 16px 10px;}
+  html.dk .pd-manual .pd-value,html.dk .pd-manual .pd-stat{font-size:24px;margin:5px 0 2px;}
+  html.dk .pd-manual .pd-dl>div{padding:5px 0;}
+}
+/* shorter screens: a monthly-figures account scrolls instead of squeezing the chart */
+@media (min-width:1100px) and (min-height:700px) and (max-height:859px){
+  html.dk .pd.pd-manual{height:auto;overflow:visible;display:block;}
+  html.dk .pd-manual .pd-main{grid-template-rows:auto 300px auto auto minmax(270px,auto) auto;}
+}
 @media (min-width:1100px) and (min-height:700px) and (max-height:820px){
   html.dk .pd-top{margin-top:8px;top:8px;padding-top:7px;padding-bottom:7px;}
   html.dk .pd-main{gap:10px;padding:10px 0 10px;}
@@ -735,6 +774,7 @@ html.dk footer{margin-top:0;}
         <span class="pd-sep"></span><span id="sidebar-user-wallet">—</span>
         <span class="pd-tag pd-preview-only">Presentation view</span><span class="pd-status" id="main-live-badge"><span class="pd-status-dot" id="main-live-dot"></span><span id="main-live-text">Connecting…</span></span>
       </div>
+      <p class="pd-risknote" id="risk-notice" hidden></p>
       <div class="pd-stats">
         <div class="pd-kpi-main"><p class="pd-label">Account value</p><div class="pd-value" id="s-value">—</div><p class="pd-gain" id="s-profit"></p></div>
         <div><p class="pd-label" id="lbl-capital">Invested</p><p class="pd-stat" id="s-capital">—</p><p class="pd-sub" id="sub-capital"></p></div>
@@ -747,7 +787,7 @@ html.dk footer{margin-top:0;}
           <span class="pd-label">Account value over time</span><span class="pd-read" id="eq-read"></span>
           <div class="time-pills"><button class="time-pill" onclick="setPeriod(30,this)">1M</button><button class="time-pill" onclick="setPeriod(90,this)">3M</button><button class="time-pill" onclick="setPeriod(365,this)">1Y</button><button class="time-pill active" onclick="setPeriod(9999,this)">All</button></div>
         </div>
-        <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><div class="eq-ylab" id="eq-ylab"></div><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
+        <div class="pd-plot" id="eq-plot"><svg class="pd-chart-svg" id="equity-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg><div class="eq-marks" id="eq-marks"></div><div class="eq-ylab" id="eq-ylab"></div><i class="eq-line" id="eq-line"></i><i class="eq-dot" id="eq-dot"></i></div>
         <div class="chart-labels-x" id="x-labels"></div>
         <span id="equity-current-val" hidden></span>
       </div>
@@ -763,12 +803,13 @@ html.dk footer{margin-top:0;}
           <div class="activity-feed pd-list" id="activity-feed"></div>
         </div>
         <div>
-          <h3 class="pd-h3">Risk</h3>
+          <h3 class="pd-h3" id="risk-title">Risk</h3>
           <dl class="pd-dl">
-            <div><dt>Current drop from peak</dt><dd id="risk-gauge-val">—</dd></div>
             <div><dt>Largest drop from peak</dt><dd id="risk-max-dd">—</dd></div>
+            <div><dt>Current drop from peak</dt><dd id="risk-gauge-val">—</dd></div>
+            <div class="pd-manual-only"><dt>Positive months</dt><dd id="risk-pos">—</dd></div>
             <div class="pd-live-only"><dt>Profit factor</dt><dd id="risk-pf">—</dd></div>
-            <div><dt>Status</dt><dd id="risk-health-text">—</dd></div>
+            <div class="pd-live-only"><dt>Status</dt><dd id="risk-health-text">—</dd></div>
           </dl>
         </div>
       </div>
@@ -797,7 +838,7 @@ html.dk footer{margin-top:0;}
       <div class="pd-stmt-total"><span>Total result <b id="stmt-total-pnl">—</b></span><span>Invested <b id="stmt-initial-capital">—</b></span></div>
     </section>
 
-    <p class="pd-fine"><span class="pd-model-only">Reported balances are this account's own figures; the path between them is illustrative. </span>Trading crypto involves risk of loss. Past performance does not guarantee future results.</p>
+    <p class="pd-fine">Past performance does not guarantee future results. Trading crypto involves substantial risk of loss.<span class="pd-model-only"> Chart path between statements is illustrative.</span></p>
   </main>
 
   <!-- kept for the data code; not displayed -->
@@ -1110,7 +1151,7 @@ function renderAllCounters(){
   animateCounter(document.getElementById('s-value'),PORTFOLIO_VALUE,'$','',1100);
   var retEl=document.getElementById('s-return');
   if(retEl){retEl.style.color=pct>=0?'var(--up)':'var(--dn)';animateCounter(retEl,pct,pct>=0?'+':'','%',1100,2);}
-  animateCounter(document.getElementById('s-winrate'),WIN_RATE,'','%',900);
+  if(!MANUAL_MODE)animateCounter(document.getElementById('s-winrate'),WIN_RATE,'','%',900);
   var pEl=document.getElementById('s-profit');
   if(pEl){pEl.textContent=(prf>=0?'+':'-')+'$'+Math.abs(Math.round(prf)).toLocaleString()+' profit';pEl.className='pd-gain '+(prf>=0?'up':'dn');}
 }
@@ -1147,6 +1188,12 @@ function drawEquity(days){
   var pts=d.map(function(x,i){var f=MANUAL_MODE?((x.d.getTime()-t0)/tspan):(i/(d.length-1||1));return{x:parseFloat((pad+f*(W-pad*2)).toFixed(1)),y:parseFloat((H-pad-((x.v-mn)/rng)*(H-pad*2)).toFixed(1))};});
   var ps=pts.map(function(c){return c.x+','+c.y;});
   window._eq={d:d,pts:pts,W:W,H:H};
+  var mk=document.getElementById('eq-marks');
+  if(mk){var mh='',R=MANUAL_MODE&&window._abRep;
+    if(R){var te=d[d.length-1].d.getTime();R.pts.forEach(function(q,i){var t=q.d.getTime();if(t<t0||t>te)return;
+      var lx=((pad+(t-t0)/tspan*(W-pad*2))/W*100).toFixed(2),ly=((H-pad-((q.v-mn)/rng)*(H-pad*2))/H*100).toFixed(2);
+      mh+='<i style="left:'+lx+'%;top:'+ly+'%"></i>';});}
+    mk.innerHTML=mh;}
   var color = d[d.length-1].v>=d[0].v ? '#4ade80' : '#f0776b';
   var grad = color==='#4ade80' ? '0 0 0 0' : '0 0 0 0'; // placeholder
   // Smooth curve through the points (Catmull-Rom), instead of straight segments.
@@ -1395,7 +1442,7 @@ function renderStatements(){
     var row=document.createElement('div');row.className='statement-row';
     row.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex:1;min-width:200px;">'+
       '<div class="stmt-icon">📅</div>'+
-      '<div><div class="stmt-name">'+s.label+'</div><div class="stmt-sub">'+(s.manual?('Balance $'+Math.round(s.close).toLocaleString()+(s.deposit?(', '+(s.deposit>0?'added':'withdrew')+' $'+Math.abs(Math.round(s.deposit)).toLocaleString()):'')):(s.tradeCount+' trades'))+' · <span class="'+(p?'pd-up':'pd-dn')+'">'+(p?'+':'-')+'$'+Math.abs(Math.round(s.pnl)).toLocaleString()+'</span></div></div>'+
+      '<div><div class="stmt-name">'+(s.manual&&s.updated?('Balance statement — '+s.updated.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})):s.label)+'</div><div class="stmt-sub">'+(s.manual?('$'+Math.round(s.close).toLocaleString()+(s.deposit?(', '+(s.deposit>0?'added':'withdrew')+' $'+Math.abs(Math.round(s.deposit)).toLocaleString()):'')):(s.tradeCount+' trades'))+' · <span class="'+(p?'pd-up':'pd-dn')+'">'+(p?'+':'-')+'$'+Math.abs(Math.round(s.pnl)).toLocaleString()+'</span></div></div>'+
       '</div>'+
       '<button class="download-btn" onclick="downloadStatement(\''+s.key+'\')">Download</button>';
     l.appendChild(row);
@@ -1461,6 +1508,7 @@ function updateAnalyticsCards(){
 
 // ---------- Risk monitor / drawdown ----------
 function computeDrawdown(){
+  if(MANUAL_MODE&&window._abRep&&window._abRep.pts.length>=2)return{cur:window._abRep.cur,max:window._abRep.max};
   // Using ALL_EQUITY (running equity curve) to get current and max drawdown.
   if(!ALL_EQUITY||ALL_EQUITY.length<2)return{cur:0,max:0};
   var peak=-Infinity,maxDd=0,curDd=0;
@@ -1494,6 +1542,13 @@ function updateRiskMonitor(){
   set('risk-sharpe',trades.length?sh.toFixed(2):'—');
   set('risk-pf',trades.length?(isFinite(pf)?pf.toFixed(2):'∞'):'—');
   var htx=document.getElementById('risk-health-text');if(htx){htx.textContent=hasCurve?health:'—';}
+  if(MANUAL_MODE){
+    var pc=function(v){return Math.abs(v).toFixed(1)+'%';},has=window._abRep&&window._abRep.pts.length>=2;
+    var rn=document.getElementById('risk-notice');
+    if(rn){rn.hidden=!(has&&dd.max<0);rn.textContent='This account has experienced drawdowns, including a largest drop of '+pc(dd.max)+' from peak. Crypto trading involves substantial risk of loss.';}
+    var sw=document.getElementById('s-winrate');if(sw){var sc=sw.cloneNode(false);sw.parentNode.replaceChild(sc,sw);}   // drops any count-up still running on the old tile
+    set('s-winrate',has?((dd.cur<0?'−':'')+pc(dd.cur)):'—',dd.cur<0?'var(--red)':null);
+  }
   // Update the gauge arc: maps cur drawdown 0..-20% to 0..100% of dashoffset.
   var arc=document.getElementById('gauge-arc');
   if(arc){var len=220,pct=Math.min(1,Math.abs(dd.cur)/20),off=len-len*pct;arc.setAttribute('stroke-dashoffset',off);}
@@ -1860,6 +1915,19 @@ function renderManualAccount(m){
   if(m.modeled_path&&base>0&&realSnaps.length){ALL_EQUITY=_modeledPath(base,start,realSnaps,(window._autobotUserKey||'')+m.start_date);hasModel=true;}else{
   var cum=0;   // adj = balance with deposits taken out and withdrawals put back, so drawdown measures performance only
   ALL_EQUITY=(base>0?[{v:base,adj:base,d:start}]:[]).concat(snaps.map(function(x){cum+=x.deposit;return{v:x.balance,adj:x.balance-cum,d:x.date,m:!!x.modeled};}));}
+  // Risk figures come only from reported balances: chain each balance-to-balance change (money added or
+  // withdrawn taken out) into an index, then measure drops on that index. Illustrative points never count.
+  (function(){
+    var pts=[],idx=1,prevBal=base,peak=1,peakI=-1,maxDd=0,mFrom=-1,mTo=-1;
+    if(base>0)pts.push({d:start,v:base,idx:1});
+    realSnaps.forEach(function(x){
+      if(prevBal>0)idx*=(x.balance-x.deposit)/prevBal;
+      prevBal=x.balance;pts.push({d:x.date,v:x.balance,idx:idx});
+    });
+    var cur=0;
+    pts.forEach(function(q,i){if(q.idx>=peak||peakI<0){peak=q.idx;peakI=i;}var dd=(q.idx-peak)/peak*100;if(dd<maxDd){maxDd=dd;mFrom=peakI;mTo=i;}cur=dd;});
+    window._abRep={pts:pts,cur:Math.round(cur*10)/10,max:Math.round(maxDd*10)/10,from:mFrom,to:mTo};
+  })();
   // Each month's result = change in balance, not counting money added or withdrawn.
   // A gap longer than ~6 weeks (e.g. the first update after a long-running start) is shown
   // as one multi-month period, never as a single month.
@@ -1907,8 +1975,11 @@ function renderManualAccount(m){
   var setT=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t;};
   setT('lbl-capital','Invested');
   setT('sub-capital',[added?('Includes $'+Math.round(added).toLocaleString()+' added later'):'',withdrawn?('$'+Math.round(withdrawn).toLocaleString()+' withdrawn so far'):''].filter(Boolean).join(' · '));
-  setT('lbl-winrate','Positive months');
-  setT('s-winrate-sub',counted.length?(upMonths+' of the last '+counted.length+' months'):'No updates yet');
+  var repCh=periodsOf(realSnaps).filter(function(x){return !x.multi;}),repUp=repCh.filter(function(x){return x.pnl>0;}).length;
+  setT('lbl-winrate','Current drop from peak');
+  setT('s-winrate-sub','');
+  setT('risk-title','Risk metrics');
+  setT('risk-pos',repCh.length?(repUp+' of '+repCh.length):'—');
   document.getElementById('dashboard-screen').classList.toggle('pd-modeled',hasModel);
   setT('monthly-note','Change in balance each month, not counting money added or withdrawn.');
   setT('activity-title','Monthly updates');
